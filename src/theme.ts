@@ -1,0 +1,40 @@
+// Semantic colour pairs shared by the mobile screens and web preview.
+export const themes = [
+  {
+    name: "Mint & lime",
+    hero: "#083F36",
+    bright: "#D4F787",
+    ink: "#142D27",
+    muted: "#526660",
+    primary: "#086351",
+    soft: "#E5F4EC",
+    bg: "#F6F8F5",
+    line: "#DCE5E0",
+    accent: "#FFAB65",
+  },
+  {
+    name: "Chilli & apricot",
+    hero: "#822F20",
+    bright: "#FFE1A2",
+    ink: "#39241F",
+    muted: "#755B52",
+    primary: "#AA381B",
+    soft: "#FFEDE3",
+    bg: "#FFF8F2",
+    line: "#EEDFD5",
+    accent: "#FF9A59",
+  },
+  {
+    name: "Plum & lilac",
+    hero: "#492555",
+    bright: "#ECD4FF",
+    ink: "#2F203B",
+    muted: "#685970",
+    primary: "#71418B",
+    soft: "#F2E9FB",
+    bg: "#F9F7FC",
+    line: "#E7DEEE",
+    accent: "#FFAB83",
+  },
+];
+export type Theme = (typeof themes)[number];

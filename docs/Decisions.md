@@ -1,0 +1,26 @@
+# Decision log
+
+Revision 1.1 · 29 December 2026
+
+“Confirmed” reflects the product direction. “Proposed” is an engineering choice that can be revised. “External” requires evidence from the provider.
+
+| ID | State | Decision | Reason or revisit trigger |
+| --- | --- | --- | --- |
+| D01 | Confirmed | Search personalized offers without requiring any menu or offer data entry. | A manual discount calculator would change the product. |
+| D02 | Confirmed | Evaluate qualifying items and baskets across Swiggy and Zomato and redirect to the original platform. | Preserve the two-provider product goal even if one connection launches later. |
+| D03 | Confirmed | Rank using actual payable amounts where verifiable and include mandatory fees. | Headline percentages alone are misleading. |
+| D04 | Confirmed | Use the supplied splash0047/MealMath repository. The owner suggested shadcn/ui. | Keep the app and portable handoff together on main. |
+| D05 | Proposed | Node.js and Express, PostgreSQL, vault and optional Redis for the future service. | The Expo client can demonstrate pricing before a service is available. |
+| D06 | Proposed | One modular backend with deterministic pricing and separate provider tabs. | Easier to validate and isolate. Reconsider combined ranking after authorization. |
+| D07 | Proposed | Pune pilot, adjustable ₹80 budget and ₹210 food limit, optional strong-discount filters. | Defaults are hypotheses. A lower qualifying cart can win. |
+| D08 | Proposed | Search up to 40 simple SKUs and three units with a 120-second maximum local lifetime. | Tune from coverage, latency and provider expiry. Always report truncation. |
+| D09 | External | Swiggy requires approved scope. Its documented coupon tool is COD-filtered. | Verify exact eligibility, quote and handoff capabilities before rollout. |
+| D10 | External | Zomato’s public MCP currently excludes third-party apps. | Revisit with written partner scope or a published change. |
+| D11 | Proposed | Use seven development roles and no runtime language model for prices. | Add language assistance only after measuring a user need. |
+| D12 | Proposed | Keep app session identity separate from provider identity. | Choose the app authentication service, cloud and retention policy before production. |
+| D13 | Implemented | Expo, TypeScript, local native components, RN Primitives and Lucide. Mint & lime is the default of three switchable themes. | The web and native builds share controls and tokens. Test with users before treating the default as final. |
+| D14 | Implemented | No provider SDK or live session in the demo. Exact combinations can be saved in memory. | Show the account effect without storing a real identity. [Access review](Provider-access.md) tracks open questions. |
+
+## Updating decisions
+
+Append a dated decision with ID, state, evidence and impact. If it supersedes another decision, name the earlier ID. Update PROJECT_MEMORY.md, related tests and affected requirement pages. Do not erase the rationale or copy private correspondence into the repository.

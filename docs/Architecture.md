@@ -1,0 +1,100 @@
+# MealMath architecture
+
+Revision 1.1 · 29 December 2026
+
+## Implemented in v0.1
+
+```mermaid
+flowchart TD
+    S["Demo account, provider and area"] --> M["Sample menus and offers"]
+    F["Budget, filters and optional search"] --> C["Generate combinations"]
+    M --> C
+    C --> P{"Eligible basket?"}
+    P -->|No| X["Skip"]
+    P -->|Yes| Q{"All charges known?"}
+    Q -->|Yes| E["Group estimates by budget"]
+    Q -->|No| L["Check in app"]
+    E --> B["Basket details"]
+    L --> B
+    B -->|User chooses| H["Provider homepage"]
+```
+
+All demo evaluation runs on the device. Bookmarks stay in memory and include the account, provider, area, outlet and exact basket. Only the user-initiated homepage link leaves the app.
+
+The following three diagrams describe the proposed production service. Read [technical requirements](TRD.md) for scope and failure behavior.
+
+## 1. System boundaries
+
+
+```mermaid
+flowchart TD
+    U["Mobile client"] --> S["Session and consent"]
+    U --> B["Provider sign-in in the system browser"]
+    B -->|"Single-use callback"| S
+    S <--> D[("PostgreSQL and token vault")]
+    S --> A["Read-only provider adapters"]
+    A <--> W["Swiggy with approved scope"]
+    A -.-> Z["Zomato pending partner approval"]
+    A --> E["Basket optimizer"]
+    E <--> M[("Session memory")]
+    E --> V["Quote validation"]
+    V --> H["Scoped results and validated destination"]
+    H -->|"User chooses to open"| P["Provider app"]
+```
+
+One app user can have different provider accounts. Never associate saved addresses by display label alone. Credentials remain with the provider. A vault holds the authorized token material. PostgreSQL holds references and consent. The optimizer works on a scoped list of products and terms.
+
+## 2. Search, price check and handoff
+
+
+```mermaid
+sequenceDiagram
+    participant U as Mobile client
+    participant A as MealMath API
+    participant P as Provider
+    participant E as Pricing engine
+    U->>A: Start connection
+    A-->>U: Authorization URL and state
+    U->>P: Authenticate in the system browser
+    P-->>A: Callback with one-time code
+    A->>P: Exchange code with PKCE
+    P-->>A: Authorized scope and tokens
+    U->>A: Select area and budget
+    A->>P: Read offers and relevant menus
+    P-->>A: Scoped terms and coverage
+    A->>E: Evaluate combinations locally
+    E-->>A: Candidate baskets and missing data
+    A-->>U: Grouped results and expiry
+    U->>A: Select one basket
+    alt Approved read-only quote exists
+        A->>P: Recheck exact basket
+        P-->>A: Current bill or rejection
+    else Quote unsupported
+        A->>A: Keep an estimate or incomplete offer
+    end
+    A-->>U: Rechecked state and destination
+    opt User chooses a validated outlet
+        U->>P: Open outlet with no cart write
+    end
+```
+
+The display may be incomplete even when login succeeds. The reader cannot infer all mobile offers from a partial feed. A changed total always returns to the user for review.
+
+## 3. How a result earns its label
+
+
+```mermaid
+flowchart TD
+    A{"Current context and time?"} -->|No| R["Discard and refresh"]
+    A -->|Yes| B{"Explicit rejection?"}
+    B -->|Yes| X["Exclude this basket"]
+    B -->|No| C{"Known eligibility and terms?"}
+    C -->|No| L["Check in app"]
+    C -->|Yes| D{"Fresh exact reconciled quote?"}
+    D -->|Yes| V["Verified"]
+    D -->|No| E{"Complete estimates without conflict?"}
+    E -->|Yes| F["Estimate"]
+    E -->|No| L
+```
+
+Never promote missing charges to zero. A verified quote requires the same account, provider, outlet, address, channel, payment, membership, basket, revisions and positive applied discount. An expired quote cannot keep a verified label. A contradictory bill cannot silently revert to an estimate.

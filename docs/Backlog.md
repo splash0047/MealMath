@@ -1,0 +1,44 @@
+# Delivery backlog
+
+Revision 1.1 · 29 December 2026 · All demo evidence uses synthetic data.
+
+| ID | Task and primary role | Depends on | Completion evidence | State |
+| --- | --- | --- | --- | --- |
+| B01 | Inspect the supplied repo and reconcile documentation · A1 | Owner supplies repo | Record branch, instructions, existing stack and clean integration plan. No destructive replacement. | Done, empty main initialized |
+| B02 | Define provider, result and pricing contracts · A3 | B01 | Types for unknowns, price states, units and scoped IDs. Synthetic fixtures validate. | Partial, local types only. Server scope and expiry pending |
+| B03 | Implement pure pricing and search · A5 | B02 | Pass all reference vectors and a small-menu exhaustive comparison. Include permitted repeats. | Done for simple fixture menus |
+| B04 | Build account-switching simulator · A3 | B02 | Simulate two accounts and two providers. Reproduce stale replies, revocation and partial feeds. | Accounts and areas done. Transport simulation pending |
+| B05 | Create mobile navigation and sample screens · A2 | B02 and UI decisions | Area-only discovery, filters, basket detail, check time, budget states and safe return path. | Demo done. Live time labels and device testing pending |
+| B06 | Deliver first end-to-end simulated meal · A6 | B03–B05 | Switch A to B without stale totals. A ₹199 basket changes from ₹63.80 to ₹103.70. No external writes. | Passed in Chromium |
+| B07 | Confirm provider capabilities and evidence · A4 | Can begin independently | An answer per provider to the questions below. Record unapproved operations as disabled. | [Initial review](Provider-access.md) done. Provider confirmation pending |
+| B08 | Connect approved Swiggy read path · A4 | B02, B07 and access | Sign-in, account-owned area and offers. No live price if fees or item eligibility are missing. | Access pending |
+| B09 | Validate destination and evidence labels · A3 | B06 and provider data | Handle a changed total, expired result, unsupported quote and wrong outlet. Verify Android and iOS routes. | Planned |
+| B10 | Run controlled pilot and privacy review · A6 and A7 | B08–B09 | Publish aggregate denominators, accuracy, coverage, incidents and a rollback decision. | Planned |
+| B11 | Connect Zomato independently · A4 | Approved partner path | Repeat B08–B10 for Zomato under its own contract. Never reuse another client’s access. | Partner access pending |
+
+## Next implementation task
+
+Finish B02 and B04 using an asynchronous simulated provider. Delay an Account A reply, switch to B and confirm the late reply cannot change the screen. Simulate expiry, disconnect and incomplete coverage. This work can proceed while the owner decides how to pursue B07.
+
+## Access questions for each provider
+
+1. Is personalized offer discovery and local basket optimization allowed? Are separate provider tabs permitted? Does cross-provider ranking need additional permission?
+2. Can an approved session retrieve the account-specific minimum, comparator, cap, expiry, eligible products, excluded extras and current redemption status?
+3. Can we get item, packing, delivery, tax, platform fee, membership and payment information for an exact basket without modifying a cart?
+4. Which channels and offers are absent? How should rates, pagination, branding, attribution, storage, revocation and deletion be handled?
+5. Are exact outlet links or prefilled baskets supported? Which provider response establishes that a code was actually applied?
+
+No provider has been contacted. Keep permissions separate from a user’s consent to connect their own account.
+
+## Acceptance trace
+
+| Requirement | Technical section | Test evidence |
+| --- | --- | --- |
+| P01 · Connection | TRD 02–03 | Ownership, callback replay and account-switch cases |
+| P02 · Discovery | TRD 02, 06 | Area-only search and partial-coverage check |
+| P03 · Filters | TRD 04–05 | ₹80 and ₹80.01, pinned main, excluded diets |
+| P04 · Combinations | TRD 04 | V01–V10, V13–V16 and exhaustive comparison |
+| P05 · Bill | TRD 04–05 | V02, V04–V05, V09 and V11–V14 |
+| P06 · Evidence | TRD 03, 05 | Expiry, rejected coupon, missing fee and quote binding |
+| P07 · Handoff | TRD 05–06 | Destination, changed price and untouched cart checks |
+| P08 · Recovery | TRD 06–08 | Timeout, disconnect, partial provider and rollback drills |

@@ -1,0 +1,504 @@
+[
+  {
+    "id": "V01",
+    "title": "One paisa below the minimum",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 19899,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "INELIGIBLE",
+      "discountPaise": 0,
+      "totalPaise": null,
+      "withinBudget": null
+    }
+  },
+  {
+    "id": "V02",
+    "title": "Account A at the inclusive minimum",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 15920,
+      "totalPaise": 6380,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V03",
+    "title": "Exactly equal under a strict minimum",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gt",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "INELIGIBLE",
+      "discountPaise": 0,
+      "totalPaise": null,
+      "withinBudget": null
+    }
+  },
+  {
+    "id": "V04",
+    "title": "Account B different coupon and fees",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 7000,
+      "capPaise": 14000,
+      "flatPaise": null
+    },
+    "feesPaise": 4400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 13930,
+      "totalPaise": 10370,
+      "withinBudget": false
+    }
+  },
+  {
+    "id": "V05",
+    "title": "One paisa above a strict minimum",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 19901,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gt",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 15920,
+      "totalPaise": 6381,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V06",
+    "title": "Excluded side does not help an eligible-only minimum",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": false
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "INELIGIBLE",
+      "discountPaise": 0,
+      "totalPaise": null,
+      "withinBudget": null
+    }
+  },
+  {
+    "id": "V07",
+    "title": "Full-food minimum and excluded side",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": false
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "food",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 15120,
+      "totalPaise": 7180,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V08",
+    "title": "Unknown equality rule",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "unknown",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "LEAD",
+      "discountPaise": null,
+      "totalPaise": null,
+      "withinBudget": null
+    }
+  },
+  {
+    "id": "V09",
+    "title": "Two identical mains at the exact budget",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 10000,
+        "quantity": 2,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 7000,
+      "capPaise": 14000,
+      "flatPaise": null
+    },
+    "feesPaise": 2000,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 14000,
+      "totalPaise": 8000,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V10",
+    "title": "One paisa over budget",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 10000,
+        "quantity": 2,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 7000,
+      "capPaise": 14000,
+      "flatPaise": null
+    },
+    "feesPaise": 2001,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 14000,
+      "totalPaise": 8001,
+      "withinBudget": false
+    }
+  },
+  {
+    "id": "V11",
+    "title": "Charges unavailable",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 18900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "side",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": null,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "LEAD",
+      "discountPaise": 15920,
+      "totalPaise": null,
+      "withinBudget": null
+    }
+  },
+  {
+    "id": "V12",
+    "title": "Flat offer above threshold",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 10952,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 9900,
+      "comparator": "gt",
+      "minimumBasis": "eligible",
+      "rateBps": null,
+      "capPaise": null,
+      "flatPaise": 6000
+    },
+    "feesPaise": 2000,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 6000,
+      "totalPaise": 6952,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V13",
+    "title": "Lower qualifying subtotal",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 15000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 14900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 12000,
+      "totalPaise": 5400,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V14",
+    "title": "Full cap versus lower qualifying subtotal",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 20000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 14900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 16000,
+      "totalPaise": 6400,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V15",
+    "title": "Three eligible units reach the cap",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 16900,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "roti",
+        "unitPaise": 2100,
+        "quantity": 1,
+        "eligible": true
+      },
+      {
+        "sku": "water",
+        "unitPaise": 1000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 16000,
+      "totalPaise": 6400,
+      "withinBudget": true
+    }
+  },
+  {
+    "id": "V16",
+    "title": "Above the discount cap",
+    "items": [
+      {
+        "sku": "main",
+        "unitPaise": 21000,
+        "quantity": 1,
+        "eligible": true
+      }
+    ],
+    "rule": {
+      "minimumPaise": 19900,
+      "comparator": "gte",
+      "minimumBasis": "eligible",
+      "rateBps": 8000,
+      "capPaise": 16000,
+      "flatPaise": null
+    },
+    "feesPaise": 2400,
+    "budgetPaise": 8000,
+    "expected": {
+      "state": "ESTIMATE",
+      "discountPaise": 16000,
+      "totalPaise": 7400,
+      "withinBudget": true
+    }
+  }
+]
