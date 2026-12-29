@@ -54,3 +54,10 @@ Next, build the debug target and measure exact extraction of the rate, cap, mini
 - [Android MediaProjection](https://developer.android.com/media/grow/media-projection) and [on-device text recognition](https://developers.google.com/ml-kit/vision/text-recognition/v2/android)
 - [Browser display capture](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia) and [Google Play secure window policy](https://support.google.com/googleplay/android-developer/answer/16559646)
 - [Swiggy builder scope](https://mcp.swiggy.com/builders/access/) and [Zomato MCP disclaimer](https://github.com/Zomato/mcp-server-manifest#disclaimer) apply to their integrations. Neither page grants permission for commercial screen extraction. Seek a specific provider decision before using this on their content.
+
+## Android verification checkpoint, 29 December 2026
+
+- The standalone package compiled with the Android SDK and Kotlin compiler using `bash pilot-android/build.sh`. APK v3 signature verification and zip alignment passed. The package declares only foreground service and media projection permissions. Extracting its HTML produced a byte-for-byte match with the tested standalone web export.
+- `node tests/android-pilot.mjs` passed twice, including cancellation, denial, stale response rejection and the ₹40 sample result. This exercises a simulated Android handoff. No device was listed by `adb devices`. The Android chooser, single-app scope, live frame, WebView behavior and teardown on device are unverified.
+- The optional real-tab smoke test could not run. The lightweight Chromium runtime returned NotSupportedError for display capture. Full Chrome for Testing could not launch because the environment denied a local socket. The simulated browser picker tests passed.
+- The separate Expo check `gradle :meal-scan:compileDebugKotlin` stopped before module compilation. The Android SDK manager requested license acceptance to install Build Tools 36.0.0 and Platform 37.0. Repeat in a configured developer SDK. This check is independent of the signed offline pilot built with Build Tools 37.0.0.
