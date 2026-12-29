@@ -1,5 +1,8 @@
+import { androidExtractor } from "./androidOffer";
 import type { Extractor } from "./parse";
 export function localExtractor(): Extractor | undefined {
+  const android = androidExtractor();
+  if (android) return android;
   if (
     typeof document === "undefined" ||
     typeof location === "undefined" ||

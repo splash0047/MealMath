@@ -1,6 +1,18 @@
 // Semantic colour pairs shared by the mobile screens and web preview.
 export const themes = [
   {
+    name: "Peach & pistachio",
+    hero: "#24231F",
+    bright: "#DDEFA0",
+    ink: "#25241D",
+    muted: "#655F55",
+    primary: "#A33A17",
+    soft: "#FFE8D8",
+    bg: "#FAF8EF",
+    line: "#EAE5D8",
+    accent: "#FF895D",
+  },
+  {
     name: "Mint & lime",
     hero: "#083F36",
     bright: "#D4F787",

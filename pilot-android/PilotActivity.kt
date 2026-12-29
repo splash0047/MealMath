@@ -22,6 +22,7 @@ private const val POLICY = "default-src 'none'; script-src 'unsafe-inline' 'wasm
 
 class PilotActivity : Activity() {
   private lateinit var view: WebView
+  private lateinit var offers: OfferBridge
   private var active = -1
   private var token = ""
   private var photo: ValueCallback<Array<Uri>>? = null
@@ -65,6 +66,8 @@ class PilotActivity : Activity() {
       }
     }
     view.addJavascriptInterface(ScanBridge(), "MealMathFrame")
+    offers = OfferBridge(view, ORIGIN)
+    view.addJavascriptInterface(offers, "MealMathOffers")
     setContentView(view)
     // An HTTPS base establishes the origin without requesting a network resource.
     worker.execute {
@@ -146,6 +149,8 @@ class PilotActivity : Activity() {
     photo?.onReceiveValue(null)
     photo = null
     worker.shutdown()
+    offers.close()
+    view.removeJavascriptInterface("MealMathOffers")
     view.removeJavascriptInterface("MealMathFrame")
     view.destroy()
     super.onDestroy()

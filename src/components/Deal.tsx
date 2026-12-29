@@ -54,6 +54,7 @@ function Offer({ deal }: { deal: Result }) {
 }
 export function Card({
   deal,
+  featured,
   wide,
   saved,
   save,
@@ -62,6 +63,7 @@ export function Card({
   small,
 }: {
   deal: Result;
+  featured: boolean;
   wide: boolean;
   saved: boolean;
   save: () => void;
@@ -73,6 +75,156 @@ export function Card({
     c = deal.best;
   const title = describe(c.products);
   const total = c.totalPaise === null ? "Check in app" : rupees(c.totalPaise);
+  if (featured) {
+    const diameter = Math.min(239, cardWidth * 0.62);
+    const rate = deal.rule?.rateBps;
+    return (
+      <View
+        style={{
+          width: cardWidth,
+          borderRadius: 28,
+          overflow: "hidden",
+          backgroundColor: t.bright,
+        }}
+      >
+        <Tap
+          onPress={open}
+          accessibilityLabel={
+            title +
+            ", " +
+            deal.outlet +
+            ", " +
+            (c.totalPaise === null ? total : "estimated " + total) +
+            ". View basket"
+          }
+          style={{ padding: 10 }}
+        >
+          <View
+            style={{
+              position: "absolute",
+              width: diameter + 25,
+              height: diameter + 25,
+              borderRadius: 200,
+              top: -8,
+              right: -13,
+              backgroundColor: "#FFFFFF51",
+            }}
+          />
+          <Image
+            source={photos[deal.id]}
+            resizeMode="cover"
+            style={{
+              position: "absolute",
+              height: diameter,
+              width: diameter,
+              top: 6,
+              right: 0,
+              borderRadius: 180,
+              boxShadow: "0px 6px 13px rgba(47,31,8,0.23)",
+            }}
+          />
+          <View
+            style={{
+              paddingTop: 12,
+              paddingLeft: small ? 5 : 10,
+              minHeight: Math.max(134, diameter * 0.7),
+              alignItems: "flex-start",
+              gap: 7,
+            }}
+          >
+            <View
+              style={[
+                row,
+                {
+                  gap: 5,
+                  paddingHorizontal: 9,
+                  paddingVertical: 5,
+                  borderRadius: 12,
+                  backgroundColor: "#FFFFFFC7",
+                },
+              ]}
+            >
+              <BadgePercent size={15} color={t.ink} />
+              <Txt size={11.5} weight="heavy">
+                Top pick
+              </Txt>
+            </View>
+            {rate ? (
+              <View>
+                <Txt
+                  weight="heavy"
+                  size={small ? 32 : 39}
+                  style={{ letterSpacing: -1.7 }}
+                >
+                  {rate / 100}%
+                </Txt>
+                <Txt weight="bold" size={small ? 12 : 14}>
+                  off up to {rupees(deal.rule!.capPaise!)}
+                </Txt>
+              </View>
+            ) : (
+              <Txt size={18} weight="heavy" style={{ width: cardWidth * 0.34 }}>
+                {offerText(deal.rule)}
+              </Txt>
+            )}
+          </View>
+          <View
+            style={[
+              between,
+              {
+                paddingHorizontal: small ? 11 : 15,
+                paddingVertical: 13,
+                borderRadius: 20,
+                backgroundColor: "#FFFFF6F5",
+                gap: 8,
+              },
+            ]}
+          >
+            <View style={{ flex: 1, gap: 5 }}>
+              <Txt weight="heavy" size={small ? 15 : 17}>
+                {title}
+              </Txt>
+              <Txt size={12.5} color={t.muted}>
+                {deal.outlet} · {deal.minutes} min
+              </Txt>
+            </View>
+            <View style={{ alignItems: "flex-end", maxWidth: "42%" }}>
+              <Txt
+                size={c.totalPaise === null ? 14 : small ? 20 : 23}
+                weight="heavy"
+              >
+                {total}
+              </Txt>
+              {c.totalPaise !== null && (
+                <Txt color={t.muted} size={11.5}>
+                  est. with fees
+                </Txt>
+              )}
+            </View>
+          </View>
+        </Tap>
+        <Tap
+          onPress={save}
+          accessibilityLabel={(saved ? "Unsave " : "Save ") + title}
+          accessibilityState={{ selected: saved }}
+          style={{
+            position: "absolute",
+            right: 13,
+            top: 13,
+            borderRadius: 30,
+            backgroundColor: "#FFFFFFF7",
+            padding: 12,
+          }}
+        >
+          <Heart
+            size={20}
+            color={saved ? t.primary : t.ink}
+            fill={saved ? t.primary : "transparent"}
+          />
+        </Tap>
+      </View>
+    );
+  }
   return (
     <View
       style={{
@@ -241,13 +393,29 @@ export function Receipt({
     source === "Swiggy" ? "https://www.swiggy.com/" : "https://www.zomato.com/";
   return (
     <>
-      <View style={[row, { gap: 13 }]}>
+      <View
+        style={{
+          backgroundColor: t.bright,
+          borderRadius: 24,
+          overflow: "hidden",
+        }}
+      >
         <Image
           source={photos[deal.id]}
-          style={{ width: 72, height: 72, borderRadius: 15 }}
+          resizeMode="cover"
+          style={{ width: "100%", height: 156 }}
         />
-        <View style={{ flex: 1, gap: 5 }}>
-          <Txt size={18} weight="heavy">
+        <View
+          style={{
+            marginTop: -26,
+            padding: 16,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            backgroundColor: t.bg,
+            gap: 8,
+          }}
+        >
+          <Txt weight="heavy" size={22}>
             {deal.outlet}
           </Txt>
           <Offer deal={deal} />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View, Linking } from "react-native";
+import { ActivityIndicator, View, Linking, Image } from "react-native";
 import ScanLine from "lucide-react-native/icons/scan-line";
 import {
   available,
@@ -196,12 +196,13 @@ export function Scan() {
       <Txt color={t.muted} size={14}>
         {scan
           ? "Use a menu crop from the same restaurant, account and location. Keep dish names and prices together."
-          : "Use only content you can share. Crop to up to four English offers from one restaurant. Include dish names and prices if visible. Keep sign-in, payments and personal details out."}
+          : "Crop up to four English offers from one restaurant. Include dishes and prices. Leave out logins, payments and personal details."}
       </Txt>
       {extract && !scan && (
         <Txt size={13} weight="bold" color={t.primary}>
-          Local AI is on. Only offer phrases go to Qwen on this computer. Images
-          and menu rows stay in the browser.
+          {"Local AI is on. Qwen reads only the offer text on this " +
+            (appShare() ? "phone." : "computer.") +
+            " No uploads."}
         </Txt>
       )}
       {browser && (
@@ -230,9 +231,7 @@ export function Scan() {
         </>
       )}
       {!scan && browser && button("Try a poha scan", () => read("sample"))}
-      {!scan &&
-        browser &&
-        button("Compare two poha offers", () => read("pair"))}
+
       {!scan && links}
     </>
   );
@@ -264,23 +263,42 @@ export function Scan() {
           )}
           {!scan ? (
             <>
-              {tag("ON-DEVICE SCAN")}
-              <View
-                style={{
-                  backgroundColor: t.hero,
-                  padding: 18,
-                  borderRadius: 18,
-                  gap: 6,
-                }}
-              >
-                <Txt size={12} color={t.bright} weight="heavy">
-                  EXAMPLE OFFER
-                </Txt>
-                <Txt size={23} color="white" weight="heavy">
-                  70% off up to ₹100
-                </Txt>
-                <Txt color="white">Above ₹99 · Kanda Poha ₹120</Txt>
-              </View>
+              {browser && (
+                <Tap
+                  accessibilityLabel="Compare two poha offers"
+                  onPress={() => read("pair")}
+                  style={{
+                    padding: 18,
+                    borderRadius: 24,
+                    overflow: "hidden",
+                    backgroundColor: t.bright,
+                    gap: 10,
+                  }}
+                >
+                  <Image
+                    source={require("../../assets/poha.jpg")}
+                    style={{
+                      width: 152,
+                      height: 152,
+                      position: "absolute",
+                      right: -38,
+                      top: -13,
+                      borderRadius: 100,
+                    }}
+                  />
+                  <View style={{ width: "63%", gap: 6 }}>
+                    <Txt weight="bold" size={12}>
+                      SAMPLE SCAN
+                    </Txt>
+                    <Txt weight="heavy" size={21}>
+                      Compare two poha offers
+                    </Txt>
+                    <Txt size={14} weight="bold">
+                      Try it now ↗
+                    </Txt>
+                  </View>
+                </Tap>
+              )}
               {inputs}
               <Txt color={t.muted} size={13}>
                 Scans stay separate from saved meals and provider accounts.
@@ -378,10 +396,15 @@ export function Scan() {
                         style={{
                           padding: 15,
                           borderRadius: 16,
-                          backgroundColor: i ? t.bg : t.soft,
+                          backgroundColor: i ? t.bg : t.bright,
                           gap: 6,
                         }}
                       >
+                        {!i && (
+                          <Txt weight="heavy" size={11}>
+                            LOWEST FOOD PRICE WITH AN OFFER
+                          </Txt>
+                        )}
                         <Txt weight="bold">
                           {x.items
                             .map((k) => scan.items[Number(k)].name)

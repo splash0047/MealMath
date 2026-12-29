@@ -15,10 +15,14 @@ import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import { DMSans_800ExtraBold } from "@expo-google-fonts/dm-sans/800ExtraBold";
 import ArrowDownUp from "lucide-react-native/icons/arrow-down-up";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
-import ScanLine from "lucide-react-native/icons/scan-line";
+
 import { Scan } from "./src/components/Scan";
 import { available as canScan } from "./src/scan/capture";
-import Compass from "lucide-react-native/icons/compass";
+import House from "lucide-react-native/icons/house";
+import Ticket from "lucide-react-native/icons/ticket-percent";
+import Sparkles from "lucide-react-native/icons/sparkles";
+import { localExtractor } from "./src/scan/local";
+import Svg, { Defs, Rect, RadialGradient, Stop } from "react-native-svg";
 import Heart from "lucide-react-native/icons/heart";
 import MapPin from "lucide-react-native/icons/map-pin";
 import Palette from "lucide-react-native/icons/palette";
@@ -32,7 +36,7 @@ import {
   ProviderCheck,
   returnedFromLogin,
 } from "./src/components/ProviderCheck";
-import { Bowl, Mark } from "./src/components/Art";
+import { Mark } from "./src/components/Art";
 import {
   ThemeContext,
   Txt,
@@ -70,8 +74,9 @@ const titles = {
 };
 type Panel = keyof typeof titles;
 const nav = [
-  ["Explore", Compass],
+  ["Explore", House],
   ["Saved", Heart],
+  ["Offers", Ticket],
   ["Account", UserRound],
 ] as const;
 
@@ -162,51 +167,58 @@ function Discovery() {
   }
   const navigation = (
     <View
-      style={[row, { justifyContent: "space-evenly", gap: desktop ? 20 : 0 }]}
+      style={[
+        row,
+        {
+          justifyContent: "space-around",
+          gap: desktop ? 4 : 0,
+          backgroundColor: t.hero,
+          borderRadius: 44,
+          padding: 6,
+          width: desktop ? 420 : Math.min(usable, 342),
+        },
+      ]}
     >
       {nav.map(([label, Icon]) => {
-        const active =
-          label === "Saved"
-            ? savedTab
-            : label === "Explore"
-              ? !savedTab
-              : false;
-        const tone = active ? t.primary : t.muted;
+        const active = label === (savedTab ? "Saved" : "Explore");
+        const color = active ? "#231F18" : "#FFFFFF";
         return (
           <Tap
             key={label}
             accessibilityLabel={
-              label === "Account" ? "Account " + ctx.account : label
+              label === "Account"
+                ? "Account " + ctx.account
+                : label === "Offers"
+                  ? "Provider access"
+                  : label
             }
             accessibilityState={{ selected: active }}
             onPress={() => {
               if (label === "Account") setPanel("account");
+              else if (label === "Offers") setPanel("pilot");
               else {
                 setSavedTab(label === "Saved");
                 scroll.current?.scrollTo({ y: 0, animated: false });
               }
             }}
-            style={{
-              flexDirection: desktop ? "row" : "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: desktop ? 7 : 2,
-              minWidth: 80,
-              minHeight: desktop ? 44 : 62,
-            }}
+            style={[
+              row,
+              {
+                borderRadius: 36,
+                minHeight: 48,
+                justifyContent: "center",
+                gap: 6,
+                flex: active && !desktop ? 1.75 : 1,
+                backgroundColor: active ? t.accent : "transparent",
+              },
+            ]}
           >
-            <Icon
-              color={tone}
-              strokeWidth={active ? 2.6 : 2}
-              size={desktop ? 19 : 22}
-            />
-            <Txt
-              weight={active ? "heavy" : "bold"}
-              size={desktop ? 15 : 12}
-              color={tone}
-            >
-              {label === "Account" ? "Account " + ctx.account : label}
-            </Txt>
+            <Icon size={20} strokeWidth={2.1} color={color} />
+            {(desktop || active) && (
+              <Txt size={13} weight="bold" color={color}>
+                {label}
+              </Txt>
+            )}
           </Tap>
         );
       })}
@@ -225,14 +237,14 @@ function Discovery() {
             backgroundColor: "white",
             borderWidth: 1,
             borderColor: t.line,
-            borderRadius: 15,
+            borderRadius: 19,
           },
         ]}
       >
         <Search size={20} color={t.muted} />
         <TextInput
           accessibilityLabel="Search meals"
-          placeholder={small ? "Search meals" : "Search dishes or restaurants"}
+          placeholder={small ? "Search meals" : "Search food or restaurants"}
           value={query}
           onChangeText={setQuery}
           placeholderTextColor={t.muted}
@@ -262,23 +274,21 @@ function Discovery() {
         style={[
           row,
           {
-            borderRadius: 15,
+            borderRadius: 19,
             paddingHorizontal: 15,
             gap: 8,
-            backgroundColor: desktop ? t.bright : t.hero,
+            backgroundColor: "white",
             height: 50,
           },
         ]}
       >
-        <SlidersHorizontal size={20} color={desktop ? t.hero : "white"} />
+        <SlidersHorizontal size={20} color={t.hero} />
         {desktop && (
           <Txt weight="bold" color={t.hero}>
             Filters
           </Txt>
         )}
-        {filterCount > 0 && (
-          <Txt color={desktop ? t.hero : "white"}>{filterCount}</Txt>
-        )}
+        {filterCount > 0 && <Txt color={t.hero}>{filterCount}</Txt>}
       </Tap>
     </View>
   );
@@ -287,12 +297,37 @@ function Discovery() {
       <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
         <StatusBar barStyle="dark-content" />
         <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: "100%",
+            height: 630,
+          }}
+        >
+          <Svg width="100%" height="100%">
+            <Defs>
+              <RadialGradient id="sun" cx="87%" cy="0%" rx="98%" ry="63%">
+                <Stop offset="0" stopColor={t.accent} stopOpacity={0.53} />
+                <Stop offset="1" stopColor={t.accent} stopOpacity={0} />
+              </RadialGradient>
+              <RadialGradient id="leaf" cx="0%" cy="60%" rx="80%" ry="39%">
+                <Stop offset="0" stopColor={t.bright} stopOpacity={0.42} />
+                <Stop offset="1" stopColor={t.bright} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#sun)" />
+            <Rect width="100%" height="100%" fill="url(#leaf)" />
+          </Svg>
+        </View>
+        <View
           style={[
             between,
             {
               width: usable,
               alignSelf: "center",
-              minHeight: desktop ? 88 : 70,
+              minHeight: desktop ? 88 : 67,
               gap: 5,
             },
           ]}
@@ -343,7 +378,7 @@ function Discovery() {
                 borderColor: t.line,
                 borderWidth: 1,
                 padding: 10,
-                borderRadius: 24,
+                borderRadius: 16,
               }}
             >
               <Palette size={21} color={t.ink} />
@@ -354,184 +389,173 @@ function Discovery() {
           ref={scroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ alignItems: "center", paddingBottom: 32 }}
+          contentContainerStyle={{ alignItems: "center", paddingBottom: 112 }}
         >
           <View style={{ width: usable }}>
             <View
-              style={[
-                row,
-                {
-                  backgroundColor: t.hero,
-                  borderRadius: 23,
-                  paddingLeft: desktop ? 32 : 19,
-                  paddingRight: desktop ? 20 : 0,
-                  minHeight: desktop ? 176 : 139,
-                  overflow: "hidden",
-                },
-              ]}
+              style={{
+                flexDirection: desktop ? "row" : "column",
+                gap: desktop ? 26 : 15,
+                marginTop: 10,
+                alignItems: desktop ? "center" : "stretch",
+              }}
             >
               <Tap
                 accessibilityLabel={"Change budget " + rupees(budget)}
                 onPress={() => setPanel("budget")}
-                style={{
-                  paddingVertical: 17,
-                  flex: desktop ? undefined : 1,
-                  gap: 1,
-                  minWidth: desktop ? 232 : 0,
-                }}
+                style={{ alignSelf: "flex-start" }}
               >
-                <Txt color="white" size={desktop ? 16 : 14} weight="bold">
-                  {small
-                    ? "Demo budget"
-                    : savedTab
-                      ? "Saved meal budget"
-                      : "Your meal budget"}
+                <Txt
+                  size={desktop ? 42 : small ? 32 : 37}
+                  weight="bold"
+                  style={{
+                    letterSpacing: -1.7,
+                    lineHeight: desktop ? 50 : small ? 36 : 41,
+                  }}
+                >
+                  What’s good
                 </Txt>
-                <View style={[row, { gap: 10, flexWrap: "wrap" }]}>
+                <View style={[row, { gap: 10 }]}>
                   <Txt
-                    weight="heavy"
-                    color={t.bright}
-                    size={desktop ? 50 : budget > 99900 ? 32 : 41}
-                    style={{ letterSpacing: -1.8 }}
+                    size={desktop ? 42 : small ? 32 : 37}
+                    weight="bold"
+                    style={{
+                      letterSpacing: -1.7,
+                      lineHeight: desktop ? 50 : small ? 36 : 41,
+                    }}
                   >
-                    {rupees(budget)}
+                    <Txt
+                      weight="bold"
+                      size={desktop ? 42 : small ? 32 : 37}
+                      color={theme === 0 ? "#CF4B20" : t.primary}
+                      style={{ letterSpacing: -1.7 }}
+                    >
+                      under {rupees(budget)}
+                    </Txt>
+                    ?
                   </Txt>
                   <View
                     style={{
                       padding: 7,
-                      borderRadius: 24,
-                      backgroundColor: "#ffffff25",
+                      borderRadius: 20,
+                      backgroundColor: "#FFFFFFC9",
                     }}
                   >
-                    <Pencil size={15} color="white" />
+                    <Pencil size={15} color={t.ink} />
                   </View>
                 </View>
-                <Txt color="white" size={small ? 12 : 13.5}>
-                  Includes taxes &amp; fees
-                </Txt>
               </Tap>
-              {desktop && (
-                <View style={{ flex: 1, marginHorizontal: 16, maxWidth: 530 }}>
-                  {search}
-                </View>
-              )}
-              <View style={{ marginLeft: "auto" }}>
-                <Bowl
-                  t={t}
-                  width={
-                    desktop ? 215 : small ? 110 : Math.min(188, usable * 0.47)
-                  }
-                />
-              </View>
-            </View>
-            {!desktop && <View style={{ marginTop: 15 }}>{search}</View>}
-            <View
-              style={{
-                flexDirection: columns > 1 ? "row" : "column",
-                alignItems: columns > 1 ? "center" : "stretch",
-                justifyContent: "space-between",
-              }}
-            >
-              <View
-                style={[
-                  row,
-                  {
-                    gap: 6,
-                    marginTop: 16,
-                    padding: 4,
-                    borderColor: t.line,
-                    borderWidth: 1,
-                    backgroundColor: "white",
-                    borderRadius: 16,
-                    alignSelf: columns > 1 ? "flex-start" : "stretch",
-                    minWidth: columns > 1 ? 264 : 0,
-                  },
-                ]}
-              >
-                {(["Swiggy", "Zomato"] as Source[]).map((source) => {
-                  const active = ctx.source === source;
-                  return (
-                    <Tap
-                      accessibilityState={{ selected: active }}
-                      key={source}
-                      onPress={() => update({ source })}
-                      style={[
-                        row,
-                        {
-                          borderRadius: 12,
-                          minHeight: 42,
-                          flex: desktop ? undefined : 1,
-                          minWidth: desktop ? 152 : 0,
-                          justifyContent: "center",
-                          gap: 8,
-                          backgroundColor: active ? t.hero : "white",
-                        },
-                      ]}
-                    >
-                      <View
-                        style={{
-                          height: 9,
-                          width: 9,
-                          borderRadius: 5,
-                          backgroundColor:
-                            source === "Swiggy" ? "#FF812D" : "#F24758",
-                        }}
-                      />
-                      <Txt weight="bold" color={active ? "white" : t.muted}>
-                        {source}
-                      </Txt>
-                    </Tap>
-                  );
-                })}
-              </View>
-              {!savedTab && (
-                <View
-                  style={[row, { gap: 8, marginTop: columns > 1 ? 16 : 12 }]}
-                >
+              <View style={{ flex: desktop ? 1 : undefined }}>{search}</View>
+              {canScan() && (
+                <View style={[between, { gap: 8, marginVertical: 3 }]}>
+                  <View style={{ gap: 3, flex: desktop ? undefined : 1 }}>
+                    <Txt weight="bold" size={small ? 16 : 18}>
+                      {localExtractor() ? "AI offer scanner" : "Offer scanner"}
+                    </Txt>
+                    <Txt color={t.muted} size={small ? 12 : 13}>
+                      Find the best combination
+                    </Txt>
+                  </View>
                   <Tap
-                    accessibilityLabel="Provider access"
-                    onPress={() => setPanel("pilot")}
+                    accessibilityLabel="Scan offer"
+                    onPress={() => setPanel("scan")}
                     style={[
                       row,
                       {
-                        flex: 1.2,
-                        gap: 4,
-                        backgroundColor: t.soft,
-                        borderRadius: 14,
                         minHeight: 46,
-                        justifyContent: "center",
+                        gap: 7,
+                        paddingHorizontal: small ? 13 : 17,
+                        borderRadius: 18,
+                        backgroundColor: t.hero,
                       },
                     ]}
                   >
-                    <Txt weight="bold" size={14} color={t.primary}>
-                      Check my offers
+                    <Sparkles size={17} color={t.bright} />
+                    <Txt weight="bold" size={14} color="white">
+                      Scan offer
                     </Txt>
-                    <ChevronDown color={t.primary} size={16} />
                   </Tap>
-                  {canScan() && (
-                    <Tap
-                      accessibilityLabel="Scan offer"
-                      onPress={() => setPanel("scan")}
-                      style={[
-                        row,
-                        {
-                          flex: 1,
-                          gap: 6,
-                          backgroundColor: t.hero,
-                          borderRadius: 14,
-                          minHeight: 46,
-                          justifyContent: "center",
-                        },
-                      ]}
-                    >
-                      <ScanLine color={t.bright} size={18} />
-                      <Txt weight="bold" size={14} color="white">
-                        Scan offer
-                      </Txt>
-                    </Tap>
-                  )}
                 </View>
               )}
+            </View>
+            <View style={[row, { gap: 8, marginTop: 16 }]}>
+              {(["Swiggy", "Zomato"] as Source[]).map((source) => {
+                const active = ctx.source === source;
+                return (
+                  <Tap
+                    key={source}
+                    accessibilityState={{ selected: active }}
+                    onPress={() => update({ source })}
+                    style={[
+                      row,
+                      {
+                        backgroundColor: active ? t.hero : "white",
+                        gap: 7,
+                        paddingHorizontal: small ? 12 : 17,
+                        borderRadius: 17,
+                        minHeight: 44,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={{
+                        height: 8,
+                        width: 8,
+                        borderRadius: 5,
+                        backgroundColor:
+                          source === "Swiggy" ? "#FF812D" : "#EF4760",
+                      }}
+                    />
+                    <Txt
+                      weight="bold"
+                      size={14}
+                      color={active ? "white" : t.ink}
+                    >
+                      {source}
+                    </Txt>
+                  </Tap>
+                );
+              })}
+              <Tap
+                accessibilityLabel="Vegetarian only"
+                accessibilityState={{ selected: filters.veg }}
+                onPress={() => setFilters({ ...filters, veg: !filters.veg })}
+                style={[
+                  row,
+                  {
+                    backgroundColor: filters.veg ? "#245534" : "white",
+                    gap: 7,
+                    paddingHorizontal: small ? 11 : 15,
+                    borderRadius: 17,
+                    minHeight: 44,
+                  },
+                ]}
+              >
+                <View
+                  style={{
+                    padding: 2,
+                    borderRadius: 3,
+                    borderWidth: 1,
+                    borderColor: filters.veg ? "white" : "#398343",
+                  }}
+                >
+                  <View
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: 5,
+                      backgroundColor: filters.veg ? "white" : "#398343",
+                    }}
+                  />
+                </View>
+                <Txt
+                  size={14}
+                  weight="bold"
+                  color={filters.veg ? "white" : t.ink}
+                >
+                  Veg
+                </Txt>
+              </Tap>
             </View>
             {savedTab && (
               <Txt weight="heavy" size={24} style={{ marginTop: 22 }}>
@@ -579,12 +603,13 @@ function Discovery() {
                   )}
                 </View>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", gap }}>
-                  {items.map((d) => {
+                  {items.map((d, index) => {
                     const key = bookmarkKey(ctx, d, d.best);
                     const liked = saved.includes(key);
                     return (
                       <Card
                         key={key}
+                        featured={columns === 1 && index === 0 && i === 0}
                         deal={d}
                         wide={columns > 1}
                         small={small}
@@ -640,9 +665,11 @@ function Discovery() {
         {!desktop && (
           <View
             style={{
-              backgroundColor: "white",
-              borderTopColor: t.line,
-              borderTopWidth: 1,
+              position: "absolute",
+              bottom: 16,
+              alignSelf: "center",
+              borderRadius: 44,
+              boxShadow: "0px 6px 16px rgba(36, 27, 14, 0.22)",
             }}
           >
             {navigation}
@@ -667,9 +694,7 @@ function Discovery() {
             )}
             {panel === "theme" && (
               <>
-                <Txt color={t.muted}>
-                  Compare the same meals in three colour palettes.
-                </Txt>
+                <Txt color={t.muted}>Choose a colour palette for MealMath.</Txt>
                 {themes.map((p, i) => (
                   <Option
                     key={p.name}
