@@ -152,3 +152,7 @@ Run 30 matched checkout checks per enabled provider across at least two consenti
 - Report eligible offers seen in the integration divided by those observed in the same mobile context. Keep unknown or unavailable quotes visible in the coverage report.
 
 > Decision rule | If a provider cannot supply enough evidence for an exact price, release discovery only for that connection. A zero denominator is “untested”, never a pass.
+
+## P09 · Optional scan experiment
+
+A user can scan one visible offer and matching menu without entering the text. Show what was recognized, allow the user to discard it and require confirmation before comparing. A second menu needs a separate action and confirmation of the same outlet and account. Display conditional food costs separately. Never infer delivery cost, coupon validity or verified account ownership from an image. [Pilot and acceptance checks](Offer-scan.md).

@@ -36,12 +36,16 @@ const modules = [
   "@rn-primitives/switch",
   "@radix-ui/react-switch",
   "scheduler",
+  "tesseract.js-core",
 ];
 const notices = modules.map(
   (n) => n + "\n" + readFileSync(join("node_modules", n, "LICENSE"), "utf8"),
 );
 notices.push(
   readFileSync("node_modules/@expo-google-fonts/dm-sans/LICENSE_FONT", "utf8"),
+);
+notices.push(
+  "English traineddata from Tesseract tessdata_fast, Apache 2.0, https://github.com/tesseract-ocr/tessdata_fast",
 );
 const attribution =
   "<!-- Third-party notices\n" +
@@ -51,5 +55,13 @@ const inline =
   "<script>" + js.replace(/<\/script/gi, "<\\/script") + "</script>";
 writeFileSync(
   "dist/MealMath-Demo.html",
-  html.replace(tag, () => attribution + "\n" + inline),
+  html
+    .replace(
+      '<script src="/ocr-assets.js"></script>',
+      () =>
+        "<script>" +
+        read("ocr-assets.js").replace(/<\/script/gi, "<\\/script") +
+        "</script>",
+    )
+    .replace(tag, () => attribution + "\n" + inline),
 );

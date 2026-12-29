@@ -4,6 +4,8 @@ Which meal can you get delivered for ₹80? MealMath finds combinations that qua
 
 **v0.2 includes a read-only Swiggy web pilot and a separate interactive demo.** Live access is off by default. The demo uses fictional accounts, restaurants and prices. No feature adds items to a provider cart, applies coupons or orders food.
 
+Try **Scan offer → Try a poha scan → Confirm and compare** in the exported demo. The [scanner](docs/Offer-scan.md) reads a screenshot locally. Supported desktop browsers also offer a single tab or window frame. Android live capture is experimental debug code awaiting a device test. Screen readings are unverified.
+
 Try **Check my offers → Try the poha example**. A ₹120 poha could cost ₹36 before fees. Adding a ₹40 side reaches the coupon cap but increases the conditional food cost to ₹60. Both results stay outside the budget list because eligibility and fees are unconfirmed.
 
 Run `npm run pilot` after installing dependencies for the [local server and configuration guide](docs/Swiggy-pilot.md). Authorized users can choose a saved area, browse nearby outlets or look up a dish, and request an existing-cart check. The app uses a restricted list of six Swiggy reads. Zomato has an offline contract test only. Live sign-in has been exercised with a mock provider.
@@ -44,6 +46,7 @@ npm run demo
 npx playwright-core install chromium
 npm run test:ui
 npm run test:pilot
+npm run test:scan
 ~~~
 
 If Chromium is already available, set `CHROMIUM_PATH` to the executable and skip the browser download. The browser test disables network access for the single-file demo. It covers account isolation, fee changes, filters, receipts and eight viewport widths. Use `npx expo export --platform android` and `npx expo export --platform ios` to check bundles. A bundle export does not establish device compatibility.

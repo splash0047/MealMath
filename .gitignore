@@ -2,7 +2,7 @@ node_modules/
 .expo/
 dist/
 coverage/
-android/
+/android/
 ios/
 *.log
 *.tsbuildinfo

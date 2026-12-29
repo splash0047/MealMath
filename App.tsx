@@ -15,6 +15,9 @@ import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
 import { DMSans_800ExtraBold } from "@expo-google-fonts/dm-sans/800ExtraBold";
 import ArrowDownUp from "lucide-react-native/icons/arrow-down-up";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
+import ScanLine from "lucide-react-native/icons/scan-line";
+import { Scan } from "./src/components/Scan";
+import { available as canScan } from "./src/scan/capture";
 import Compass from "lucide-react-native/icons/compass";
 import Heart from "lucide-react-native/icons/heart";
 import MapPin from "lucide-react-native/icons/map-pin";
@@ -56,6 +59,7 @@ import {
 
 const titles = {
   pilot: "Provider access",
+  scan: "Scan an offer",
   theme: "Colour theme",
   budget: "Your meal budget",
   filters: "Filters",
@@ -481,31 +485,52 @@ function Discovery() {
                 })}
               </View>
               {!savedTab && (
-                <Tap
-                  accessibilityLabel="Provider access"
-                  onPress={() => setPanel("pilot")}
-                  style={[
-                    between,
-                    {
-                      marginTop: columns > 1 ? 16 : 12,
-                      backgroundColor: t.soft,
-                      paddingHorizontal: 14,
-                      borderRadius: 14,
-                      minHeight: 46,
-                      gap: 12,
-                    },
-                  ]}
+                <View
+                  style={[row, { gap: 8, marginTop: columns > 1 ? 16 : 12 }]}
                 >
-                  <Txt weight="bold" size={14} color={t.primary}>
-                    Check my offers
-                  </Txt>
-                  <View style={[row, { gap: 5 }]}>
-                    <Txt size={13} color={t.primary}>
-                      Provider access
+                  <Tap
+                    accessibilityLabel="Provider access"
+                    onPress={() => setPanel("pilot")}
+                    style={[
+                      row,
+                      {
+                        flex: 1.2,
+                        gap: 4,
+                        backgroundColor: t.soft,
+                        borderRadius: 14,
+                        minHeight: 46,
+                        justifyContent: "center",
+                      },
+                    ]}
+                  >
+                    <Txt weight="bold" size={14} color={t.primary}>
+                      Check my offers
                     </Txt>
                     <ChevronDown color={t.primary} size={16} />
-                  </View>
-                </Tap>
+                  </Tap>
+                  {canScan() && (
+                    <Tap
+                      accessibilityLabel="Scan offer"
+                      onPress={() => setPanel("scan")}
+                      style={[
+                        row,
+                        {
+                          flex: 1,
+                          gap: 6,
+                          backgroundColor: t.hero,
+                          borderRadius: 14,
+                          minHeight: 46,
+                          justifyContent: "center",
+                        },
+                      ]}
+                    >
+                      <ScanLine color={t.bright} size={18} />
+                      <Txt weight="bold" size={14} color="white">
+                        Scan offer
+                      </Txt>
+                    </Tap>
+                  )}
+                </View>
               )}
             </View>
             {savedTab && (
@@ -625,6 +650,7 @@ function Discovery() {
         )}
         {panel && (
           <Sheet title={titles[panel]} close={close}>
+            {panel === "scan" && <Scan />}
             {panel === "pilot" && (
               <ProviderCheck
                 initialQuery={query}

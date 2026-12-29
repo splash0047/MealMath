@@ -30,3 +30,5 @@ D16. Keep native sign-in and Zomato live access disabled until their individual 
 ## Updating decisions
 
 Append a dated decision with ID, state, evidence and impact. If it supersedes another decision, name the earlier ID. Update PROJECT_MEMORY.md, related tests and affected requirement pages. Do not erase the rationale or copy private correspondence into the repository.
+
+D17. Keep [screen reading](Offer-scan.md) optional. Capture a single frame per grant, perform recognition locally and ask the diner to review it. A user can see personal terms without the app knowing all available offers or the checkout total. Use screenshots first and keep native projection in the Android debug variant until device and permission reviews pass.

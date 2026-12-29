@@ -117,3 +117,24 @@ flowchart TD
 ```
 
 Never promote missing charges to zero. A verified quote requires the same account, provider, outlet, address, channel, payment, membership, basket, revisions and positive applied discount. An expired quote cannot keep a verified label. A contradictory bill cannot silently revert to an estimate.
+
+## Local offer scan experiment
+
+```mermaid
+flowchart TD
+  A["User starts scan"] --> B{"Input"}
+  B --> C["Selected screenshot"]
+  B --> D["System sharing picker"]
+  D -->|Cancel| E["End scan"]
+  D -->|Grant| F["Copy one frame and stop sharing"]
+  C --> G["On-device OCR"]
+  F --> G
+  G --> H{"One readable offer?"}
+  H -->|No| E
+  H -->|Yes| I["Review offer and dishes"]
+  I -->|Confirmed| J["Compare before fees"]
+  I -->|Clear| E
+  J -->|Close or expire| E
+```
+
+An optional second menu capture requires another user action. [Offer scan](Offer-scan.md) has no path into provider sessions, verified bills or saved meals.

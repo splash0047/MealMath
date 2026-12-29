@@ -1,6 +1,6 @@
 # MealMath | Portable project memory
 
-**Revision 1.2 · Updated 29 December 2026 · Expo demo and local web pilot v0.2**
+**Revision 1.3 · Updated 29 December 2026 · Expo demo, local web pilot and scan experiment**
 
 This file is a self-contained handoff for a new ChatGPT account, another coding assistant or a teammate. Carry the latest revision forward. It contains no provider credentials, private account data or actual receipts. It does not transfer account connections, tool permissions, files outside this document or a repository checkout.
 
@@ -59,12 +59,13 @@ Initial search bound is 40 simple products and three units with permitted repeat
 
 | Field | Current state |
 | --- | --- |
-| Repository | splash0047/MealMath on main. This iteration is based on 948035c925eb82dbd14cdfb980d980c14e0d5800. Check the current head. |
+| Repository | splash0047/MealMath on main. This iteration is based on 30ae9df220fa4d248a781730d16caadf6be8b317. Check the current head. |
 | Client | Seven demo outlets, three themes, search, budget, filters, bills and saved combinations. Check my offers opens provider access. The poha demo distinguishes a ₹36 conditional food amount from the ₹60 capped alternative. |
 | Pilot | server/index.mjs handles local sessions and same-origin HTTP. server/swiggy.mjs uses PKCE and a six-read MCP allowlist. server/discovery.mjs handles partial search, unbound coupons, validated destinations and exact existing bills. See docs/Swiggy-pilot.md for setup. |
 | Evidence | src/providers/evidence.ts rejects stale and mismatched records. The Zomato adapter validates normalized fixtures only. The real web flow is off until configured. No provider writes, no automatic ordering and no customer records in git. |
-| Verification | Node 24. TypeScript, 51 Node tests, offline browser flow and mocked OAuth to MCP to UI flow passed. Web, Android and iOS JavaScript exports passed. No physical device, real pilot login or production checkout test. |
-| Next task | B08. Use the authorized registered callback and confirmed units for one read-only Swiggy pilot. Compare the same outlet, account, time, coupon, payment mode and basket with mobile checkout. Check coverage before responding to any mismatch. |
+| B12 · Scan experiment | [Offer scan](docs/Offer-scan.md) runs offline OCR on an image or a single shared tab/window frame. The exported demo has a synthetic poha image. A second capture may add same-outlet menu lines. Confirm first and show pre-fee scenarios only. The Android debug module uses MediaProjection and bundled ML Kit. Release and iOS native capture stay disabled. |
+| Verification | Node 24. npm run typecheck, npm test (59 passed), npm run build:web, node scripts/standalone.mjs, npm run test:ui, npm run test:pilot and npm run test:scan passed. Browser OCR used generated images with mocked screen selection, no real chooser. Android and iOS JS exports, Android module resolution and isolated Expo prebuild passed. No Android SDK build, device, live login or real provider screen tested. |
+| Next task | B12. Build Android debug on a physical Android 14+ test phone. Measure extraction accuracy on permissioned synthetic layouts and validate projection shutdown, rejection and session isolation before considering a pilot. |
 | Blockers | Approved commercial scope and hypothetical quote support unknown. Zomato requires separate authorization. No application or message was sent. |
 
 Further reading in docs includes PRD.md, TRD.md, Architecture.md, Decisions.md, Backlog.md, Validation.md and pricing-vectors.json. The production diagrams represent goals. The first diagram covers the running demo.

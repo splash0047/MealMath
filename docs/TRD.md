@@ -216,3 +216,7 @@ These public pages were reviewed on 28 December 2026. Recheck them before enabli
 - [S7 · RFC 9700 on OAuth security practices](https://datatracker.ietf.org/doc/html/rfc9700)
 
 > First deployment decision | Until a provider grants the intended use and exposes the required data, keep that connection in simulation or discovery-only mode. A separate agreement is needed for Zomato. Confirm cross-provider display rights before comparison.
+
+## 09 Local scan boundary
+
+The [scanner](Offer-scan.md) uses a local OCR worker on web or a debug-only projection service on Android. One grant covers one frame. Release media before recognition, bound the job, close on cancellation and discard stale results. The parser delegates to the existing headline and basket functions. Preserve null total and budget fields. Never join scanner state to provider records. Browser CSP permits a blob worker and WASM for this purpose. Native release builds have a disabled stub.

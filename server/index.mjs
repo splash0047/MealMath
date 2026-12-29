@@ -75,7 +75,7 @@ export function buildServer(
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+      "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
     );
     const send = (status, value) => {
       res.writeHead(status, { "Content-Type": "application/json" });
@@ -139,7 +139,9 @@ export function buildServer(
         const type =
           file === "index.html"
             ? "text/html"
-            : file.startsWith("_expo/static/js/web/") && file.endsWith(".js")
+            : file === "ocr-assets.js" ||
+                (file.startsWith("_expo/static/js/web/") &&
+                  file.endsWith(".js"))
               ? "application/javascript"
               : file.startsWith("assets/") && file.endsWith(".ttf")
                 ? "font/ttf"
