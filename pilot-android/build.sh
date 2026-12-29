@@ -9,7 +9,7 @@ platform="$ANDROID_HOME/platforms/android-37/android.jar"
 lib="$GRADLE_HOME/lib"
 stdlib="$lib/kotlin-stdlib-2.3.0.jar"
 test -s dist/MealMath-Demo.html || { echo "Run npm run demo first"; exit 1; }
-out="$PWD/dist/MealMath-Hybrid.apk"
+out="$PWD/dist/MealMath-Phone.apk"
 model="${MEALMATH_MODEL:-models/qwen2.5-0.5b-instruct-q4_k_m.gguf}"
 : "${NATIVE_BUILD:?Run the native build first}"
 : "${LLAMA_DIR:?Set LLAMA_DIR to the pinned llama.cpp source}"
@@ -22,7 +22,7 @@ echo "Kotlin standard library, JetBrains and contributors. Apache 2.0." > "$tmp/
 cat "$GRADLE_HOME/LICENSE" >> "$tmp/assets/kotlin-notice.txt"
 java -cp "$lib/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
   -jvm-target 17 -no-stdlib -no-reflect -classpath "$platform:$stdlib" \
-  pilot-android/PilotActivity.kt pilot-android/OfferRuntime.kt modules/meal-scan/android/src/debug/java/app/mealmath/scan/FrameService.kt \
+  pilot-android/PilotActivity.kt pilot-android/OfferRuntime.kt modules/meal-scan/android/src/debug/java/app/mealmath/scan/{FrameService,FrameQuality}.kt \
   -d "$tmp/host.jar"
 "$tools/d8" --release --min-api 34 --lib "$platform" --output "$tmp/dex" "$tmp/host.jar" "$stdlib"
 cp "$LLAMA_DIR/LICENSE" "$tmp/assets/llama-LICENSE.txt"

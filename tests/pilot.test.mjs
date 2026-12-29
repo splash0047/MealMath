@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { once } from "node:events";
 import {
   login,
+  registerClient,
   reader,
   withReader,
   RateLimited,
@@ -379,4 +380,31 @@ test("dish-free discovery reads only open outlets and never makes drinks into me
   assert.deepEqual(visited, ["r0", "r1", "r2"]);
   assert.ok(result.rows.every((x) => x.card.dish !== "Water"));
   assert.equal(result.partial, true);
+});
+test("dynamic registration is opt-in and validates the returned local callback", async () => {
+  const env = { SWIGGY_ENABLED: "true", SWIGGY_PRICE_UNIT: "INR" };
+  assert.throws(() => configuration(env));
+  assert.equal(
+    configuration({ ...env, SWIGGY_DYNAMIC_REGISTRATION: "true" }).dynamic,
+    true,
+  );
+  const url = "http://localhost:43127/api/callback";
+  const request = async (target, opts) => {
+    assert.equal(target, "https://mcp.swiggy.com/auth/register");
+    assert.equal(opts.redirect, "error");
+    assert.deepEqual(JSON.parse(opts.body).redirect_uris, [url]);
+    return Response.json({ client_id: "test-client", redirect_uris: [url] });
+  };
+  assert.equal(await registerClient(url, request), "test-client");
+  await assert.rejects(
+    registerClient("https://example.invalid/api/callback", request),
+  );
+  await assert.rejects(
+    registerClient(url, async () =>
+      Response.json({
+        client_id: "test",
+        redirect_uris: ["https://example.invalid"],
+      }),
+    ),
+  );
 });

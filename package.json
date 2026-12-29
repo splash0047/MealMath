@@ -19,7 +19,12 @@
     "postbuild:web": "node scripts/ocr-assets.mjs",
     "hybrid": "npm run build:web && node server/hybrid.mjs",
     "test:hybrid": "node tests/hybrid-flow.mjs",
-    "test:scan": "node tests/scan-flow.mjs"
+    "test:scan": "node tests/scan-flow.mjs",
+    "phone": "npm run build:web && node scripts/phone.mjs",
+    "phone:lab": "npm run build:web && node scripts/phone.mjs --lab",
+    "phone:checks": "node scripts/phone.mjs --check && node tests/web-flow.mjs && node tests/scan-flow.mjs && node tests/android-pilot.mjs && node tests/pilot-flow.mjs",
+    "phone:test": "npm run demo && npm run phone:checks",
+    "phone:usb": "node scripts/usb.mjs"
   },
   "engines": {
     "node": ">=24"

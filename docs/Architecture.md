@@ -1,8 +1,8 @@
 # MealMath architecture
 
-Revision 1.2 · 29 December 2026
+Revision 1.3 · 30 December 2026
 
-## Local web pilot in v0.2
+## Local web pilot
 
 ```mermaid
 flowchart TD
@@ -21,24 +21,22 @@ flowchart TD
 
 See [pilot boundaries](Swiggy-pilot.md). The pilot does not modify carts. Zomato has no network connection.
 
-## Offline demo
+## Device storage and restaurant handoff
 
 ```mermaid
 flowchart TD
-    S["Demo account, provider and area"] --> M["Sample menus and offers"]
-    F["Budget, filters and optional search"] --> C["Generate combinations"]
-    M --> C
-    C --> P{"Eligible basket?"}
-    P -->|No| X["Skip"]
-    P -->|Yes| Q{"All charges known?"}
-    Q -->|Yes| E["Group estimates by budget"]
-    Q -->|No| L["Check in app"]
-    E --> B["Basket details"]
-    L --> B
-    B -->|User chooses| H["Provider homepage"]
+  A[Shared text] --> B{One full ordering URL?}
+  B -->|No| C[Hide handoff]
+  B -->|Yes| D[Strip tracking and display restaurant]
+  D --> E[User checks restaurant and scan]
+  F[Confirmed scan] --> E
+  E -->|Save| G[Device bookmarks]
+  E -->|Open| H[Validate URL in Android]
+  G -->|Recheck and open| H
+  H -->|Allowed| I[External ordering page]
 ```
 
-All demo evaluation runs on the device. Bookmarks stay in memory and include the account, provider, area, outlet and exact basket. Only the user-initiated homepage link leaves the app.
+The standalone app stores up to 30 explicitly saved combinations. Bookmarks include a timestamp and conditional price. They exclude images, raw text and credentials. The phone lab simulates sharing only in a separate developer browser process.
 
 The following three diagrams describe the proposed production service. Read [technical requirements](TRD.md) for scope and failure behavior.
 
@@ -118,28 +116,9 @@ flowchart TD
 
 Never promote missing charges to zero. A verified quote requires the same account, provider, outlet, address, channel, payment, membership, basket, revisions and positive applied discount. An expired quote cannot keep a verified label. A contradictory bill cannot silently revert to an estimate.
 
-## Local offer scan experiment
+## Local offer scan
 
-```mermaid
-flowchart TD
-  A["User starts scan"] --> B{"Input"}
-  B --> C["Selected screenshot"]
-  B --> D["System sharing picker"]
-  D -->|Cancel| E["End scan"]
-  D -->|Grant| F["Copy one frame and stop sharing"]
-  C --> G["On-device OCR"]
-  F --> G
-  G --> H{"One readable offer?"}
-  H -->|No| E
-  H -->|Yes| I["Review offer and dishes"]
-  I -->|Confirmed| J["Compare before fees"]
-  I -->|Clear| E
-  J -->|Close or expire| E
-```
-
-An optional second menu capture requires another user action. [Offer scan](Offer-scan.md) has no path into provider sessions, verified bills or saved meals.
-
-The [Android test APK](../pilot-android/README.md) reuses the single-frame service. The system chooser grants one session. The service releases capture, then the standalone host sends one JPEG to the embedded app with a per-request ID. The WebView runs the same local OCR worker used by the browser. The separate Expo debug client hands the bitmap to ML Kit instead.
+Use the system chooser for each scan. [Offer scan](Offer-scan.md) can use one additional menu reading with fresh consent. A confirmed result can be saved locally. It never becomes a verified provider bill.
 
 ## Optional local web scanner
 
@@ -162,15 +141,17 @@ flowchart TD
     J --> K[Show food price before fees]
 ```
 
-## Android 0.3 pilot
+## Android 0.4 pilot
 
 The signed ARM64 build packages the exported UI, Tesseract, a native llama.cpp library and the pinned Qwen weights. Android runs inference from the aligned asset inside the APK. The app has no network permission. The ordinary Expo client does not expose this bridge.
 
 ```mermaid
 flowchart TD
-    A[Sample or photo] --> D[Local OCR]
-    B[Android picker] --> C[Capture one frame and stop]
-    C --> D
+    B[Android picker] --> C{Detailed visible frame?}
+    C -->|Timeout or stop| X[Show reason and allow retry]
+    C -->|Yes| Y[Stop projection and queue one image]
+    Y -->|App in foreground| Z[Send keyed chunks]
+    Z --> D[Local OCR]
     D --> E[Filter offer phrases]
     D --> M[Menu rows]
     E --> F[Android worker]

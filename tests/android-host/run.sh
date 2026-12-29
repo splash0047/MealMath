@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../.."
 : "${LLAMA_DIR:?Path to the pinned source tree}"
 : "${LLAMA_LIBS:?Path to unpacked llama.cpp b13793 Linux CPU libraries}"
 : "${JAVA_HOME:?Path to JDK}"
-export APK="$PWD/dist/MealMath-Hybrid.apk"
+export APK="$PWD/dist/MealMath-Phone.apk"
 export HOST_CLASSES=$(mktemp -d)
 trap 'rm -rf "$HOST_CLASSES"' EXIT
 export HOST_LIB="$HOST_CLASSES/test.so"

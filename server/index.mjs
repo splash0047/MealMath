@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 import { createFeed } from "../src/providers/evidence.ts";
 import {
   randomId,
+  registerClient,
   login,
   logout,
   withReader,
@@ -43,17 +44,19 @@ export function configuration(env = process.env) {
   const enabled = env.SWIGGY_ENABLED === "true";
   const clientId = env.SWIGGY_CLIENT_ID?.trim();
   const unit = env.SWIGGY_PRICE_UNIT;
-  if (enabled && (!clientId || !["INR", "PAISE"].includes(unit)))
+  const dynamic = env.SWIGGY_DYNAMIC_REGISTRATION === "true";
+  if (enabled && ((!clientId && !dynamic) || !["INR", "PAISE"].includes(unit)))
     throw Error(
       "Set the registered client ID and confirmed price unit before enabling Swiggy.",
     );
-  return { enabled, clientId, unit };
+  return { enabled, clientId, unit, dynamic };
 }
 export function buildServer(
   config = configuration(),
   { clock = Date.now, request = fetch, using = withReader, extract } = {},
 ) {
   const sessions = new Map();
+  let registration;
   let extracting = false;
   function drop(s) {
     sessions.delete(s.sid);
@@ -201,9 +204,19 @@ export function buildServer(
         if (live()) return fail(409, "connected");
         if (session) drop(session);
         if (sessions.size >= 64) return fail(429, "busy");
+        // Only a user's Connect action can request a public OAuth client.
+        if (!config.clientId && config.dynamic && !registration) {
+          registration = registerClient(
+            origin + "/api/callback",
+            request,
+          ).catch((err) => {
+            registration = undefined;
+            throw err;
+          });
+        }
         const key = randomId(),
           pending = login(
-            config.clientId,
+            config.clientId || (await registration),
             origin + "/api/callback",
             clock,
             request,

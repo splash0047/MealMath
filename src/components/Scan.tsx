@@ -1,36 +1,57 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View, Linking, Image } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import ScanLine from "lucide-react-native/icons/scan-line";
-import {
-  available,
-  browser,
-  appShare,
-  live,
-  capture,
-  type Mode,
-} from "../scan/capture";
+import { appShare, live, capture, type Mode } from "../scan/capture";
+import { openRestaurant } from "../scan/openRestaurant";
+import type { Saved } from "../scan/outlet";
 import { localExtractor } from "../scan/local";
 import { compare, parseFrame, readOffers, type Reading } from "../scan/parse";
 import { rupees } from "../pricing/menu";
 import { Primary, Tap, Txt, useTheme, between, row, Option } from "./ui";
 
+function report(stage: "reading" | "extracted" | "review" | "unreadable") {
+  if (typeof window !== "undefined") {
+    try {
+      window.MealMathFrame?.progress?.(stage);
+    } catch {
+      /* Diagnostics are optional. */
+    }
+  }
+}
+
 const hints = {
   private:
-    "This may contain personal or payment details. Choose a cropped offer only.",
+    "This may contain personal or payment details. Keep personal details out of view.",
   restricted:
     "This screen includes extra restrictions. Check the terms in the restaurant app before comparing.",
   multiple:
     "Use up to four complete offers from one restaurant. Use only dish names and prices for the second.",
   unclear:
-    "Couldn’t read one complete offer. Try a tighter crop with the percentage, cap and minimum or a flat discount.",
-  menu: "Use a clear crop showing each dish and its ₹ price on one line.",
-  size: "Choose a smaller PNG, JPEG or WebP crop under 8 MB.",
+    "Couldn’t read one complete offer. Show the full banner with the percentage, cap and minimum or a flat discount.",
+  menu: "Show the dish names and prices in the same restaurant.",
+  size: "Try a smaller window.",
   surface:
     "Choose a single browser tab or window. Full displays are unsupported.",
+  blank:
+    "The shared screen was blank or protected. Sharing has stopped. Try again with a visible offer.",
+  timeout:
+    "No frame arrived in time. Open the offer first and share that app again.",
+  stopped: "Sharing stopped before a readable frame arrived. Try again.",
+  unavailable: "Screen capture could not start. Reopen MealMath and try again.",
   cancel: "Scan cancelled. Nothing was added.",
   ocr: "Couldn’t read this frame. Try a smaller, clearer image.",
 };
-export function Scan() {
+export function Scan({
+  save,
+  link,
+  forgetLink,
+}: {
+  save: (row: Saved) => boolean;
+  link: string | null;
+  forgetLink: () => void;
+}) {
+  const [stage, setStage] = useState("");
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
   const t = useTheme();
   const extract = localExtractor();
   const [analyzing, setAnalyzing] = useState(false);
@@ -38,11 +59,11 @@ export function Scan() {
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
     [main, setMain] = useState(0),
-    [confirmed, setConfirmed] = useState(false),
-    [demo, setDemo] = useState(false);
+    [confirmed, setConfirmed] = useState(false);
   const current = useRef<AbortController | null>(null);
   const expires = useRef(0);
   function reset(msg = "") {
+    forgetLink();
     current.current?.abort();
     current.current = null;
     setBusy(false);
@@ -51,7 +72,7 @@ export function Scan() {
     setConfirmed(false);
     setScan(null);
     setMain(0);
-    setDemo(false);
+    setBookmarks([]);
     expires.current = 0;
   }
   useEffect(
@@ -73,16 +94,25 @@ export function Scan() {
     const job = new AbortController();
     current.current = job;
     setBusy(true);
+    setBookmarks([]);
     setMessage("");
     try {
-      const text = await capture(mode, job.signal);
+      setStage("Choose the app with the offer…");
+      const text = await capture(mode, job.signal, (value) => {
+        if (!job.signal.aborted) {
+          setStage(value);
+          if (value.startsWith("Sharing stopped")) report("reading");
+        }
+      });
       if (job.signal.aborted) return;
+      report("extracted");
       setAnalyzing(!!extract && !scan);
       const result = scan
         ? parseFrame(text, true)
         : await readOffers(text, job.signal, extract);
       if (job.signal.aborted) return;
       if (typeof result === "string") {
+        report("unreadable");
         setMessage(hints[result]);
         return;
       }
@@ -91,7 +121,8 @@ export function Scan() {
         reset("Scan expired. Start again.");
         return;
       }
-      setDemo(demo || mode === "sample" || mode === "pair");
+
+      report("review");
       setScan(
         scan
           ? {
@@ -101,12 +132,7 @@ export function Scan() {
             }
           : result,
       );
-      setMain(
-        Math.max(
-          0,
-          result.items.findIndex((i) => /poha/i.test(i.name)),
-        ),
-      );
+      setMain(0);
     } catch (e) {
       if (!job.signal.aborted) {
         const key =
@@ -115,6 +141,7 @@ export function Scan() {
               ? "cancel"
               : e.message
             : "ocr";
+        if (key === "ocr" || !Object.hasOwn(hints, key)) report("unreadable");
         setMessage(
           Object.hasOwn(hints, key)
             ? hints[key as keyof typeof hints]
@@ -155,306 +182,292 @@ export function Scan() {
     </View>
   );
   const result = confirmed && scan ? compare(scan, main) : null;
-  const links = (
-    <View style={[row, { gap: 6 }]}>
-      {(["Swiggy", "Zomato"] as const).map((provider) => (
-        <Tap
-          key={provider}
-          accessibilityLabel={"Open " + provider + " home"}
-          style={{
-            flex: 1,
-            minHeight: 44,
-            alignItems: "center",
-            justifyContent: "center",
-            borderWidth: 1,
-            borderColor: t.line,
-            borderRadius: 14,
-          }}
-          onPress={() => {
-            const url =
-              provider === "Swiggy"
-                ? "https://www.swiggy.com/"
-                : "https://www.zomato.com/";
-            if (browser && !appShare()) {
-              window.open(url, "_blank", "noopener,noreferrer");
-              return;
-            }
-            Linking.openURL(url).catch(() =>
-              setMessage("Open the provider app directly."),
-            );
-          }}
-        >
-          <Txt size={14} color={t.primary} weight="bold">
-            {provider} home ↗
-          </Txt>
-        </Tap>
-      ))}
-    </View>
-  );
-  const inputs = (
-    <>
-      <Txt color={t.muted} size={14}>
-        {scan
-          ? "Use a menu crop from the same restaurant, account and location. Keep dish names and prices together."
-          : "Crop up to four English offers from one restaurant. Include dishes and prices. Leave out logins, payments and personal details."}
-      </Txt>
-      {extract && !scan && (
-        <Txt size={13} weight="bold" color={t.primary}>
-          {"Local AI is on. Qwen reads only the offer text on this " +
-            (appShare() ? "phone." : "computer.") +
-            " No uploads."}
-        </Txt>
-      )}
-      {browser && (
-        <Primary
-          label={scan ? "Choose menu image" : "Choose screenshot"}
-          onPress={() => read("image")}
-        />
-      )}
-      {live() && (
-        <>
-          {appShare() && (
-            <Txt weight="bold">
-              Use a test screen. Choose one app in Android. Cancel if only full
-              screen is offered. Android shows a sharing indicator. Switch back
-              here after capture.
-            </Txt>
-          )}
-          <Txt size={13} color={t.muted}>
-            MealMath reads one frame locally and stops sharing before text
-            recognition. No audio or upload.
-          </Txt>
-          {button(
-            appShare() ? "Share one app" : "Share one tab or window",
-            () => read("share"),
-          )}
-        </>
-      )}
-      {!scan && browser && button("Try a poha scan", () => read("sample"))}
-
-      {!scan && links}
-    </>
-  );
-  if (!available())
-    return (
-      <Txt>
-        Open the exported web demo to scan a cropped screenshot. Live Android
-        capture needs a supported development build.
+  const share = (label: string) =>
+    live() ? (
+      <Primary
+        label={label}
+        onPress={() => read("share")}
+        icon={<ScanLine size={20} color={t.bright} />}
+      />
+    ) : (
+      <Txt color={t.muted}>
+        Screen sharing is unavailable here. Use the Android app or a supported
+        desktop browser.
       </Txt>
     );
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 16 }}>
+      {message !== "" && (
+        <View
+          style={{ backgroundColor: t.soft, padding: 16, borderRadius: 18 }}
+        >
+          <Txt accessibilityRole="alert" color={t.primary} weight="bold">
+            {message}
+          </Txt>
+        </View>
+      )}
       {busy ? (
-        <>
+        <View
+          style={{
+            gap: 18,
+            backgroundColor: "white",
+            borderRadius: 24,
+            padding: 24,
+            marginTop: 24,
+          }}
+        >
           <ActivityIndicator color={t.primary} />
-          <Txt>
-            {analyzing
-              ? "Reading offer terms with local Qwen…"
-              : "Waiting for your selection or reading it on this device…"}
+          <Txt accessibilityLiveRegion="polite" weight="bold" size={18}>
+            {analyzing ? "Checking the offer terms…" : stage}
           </Txt>
           {button("Cancel scan", () => reset())}
+        </View>
+      ) : !scan ? (
+        <>
+          <View style={{ gap: 12, paddingVertical: 10 }}>
+            <Txt
+              size={37}
+              weight="heavy"
+              style={{ lineHeight: 42, letterSpacing: -1.6 }}
+            >
+              Compare an offer
+            </Txt>
+            <Txt size={16} color={t.muted}>
+              See which dishes cost less together at one restaurant.
+            </Txt>
+          </View>
+          <View
+            style={{
+              gap: 17,
+              backgroundColor: "white",
+              borderRadius: 26,
+              padding: 20,
+            }}
+          >
+            {[
+              "Open the offer in Swiggy or Zomato.",
+              appShare()
+                ? "Choose just that app when Android asks."
+                : "Share just the restaurant tab or window.",
+              "Keep the offer visible until sharing stops. Then return here.",
+            ].map((v, i) => (
+              <View key={i} style={[row, { gap: 13 }]}>
+                <View
+                  style={{
+                    width: 32,
+                    height: 32,
+                    borderRadius: 16,
+                    backgroundColor: i === 1 ? t.bright : t.bg,
+                    justifyContent: "center",
+                    alignItems: "center",
+                  }}
+                >
+                  <Txt weight="heavy">{i + 1}</Txt>
+                </View>
+                <Txt style={{ flex: 1 }}>{v}</Txt>
+              </View>
+            ))}
+            {share("Scan offer")}
+            <Txt color={t.muted} size={13}>
+              One screen is read on this device. Keep payment and personal
+              details out of view.
+            </Txt>
+          </View>
+          {appShare() && !link && (
+            <Txt size={13} color={t.muted}>
+              To keep a restaurant link, share its full ordering URL to MealMath
+              before scanning.
+            </Txt>
+          )}
         </>
       ) : (
         <>
-          {message && (
-            <Txt accessibilityLiveRegion="polite" weight="bold">
-              {message}
-            </Txt>
-          )}
-          {!scan ? (
-            <>
-              {browser && (
-                <Tap
-                  accessibilityLabel="Compare two poha offers"
-                  onPress={() => read("pair")}
-                  style={{
-                    padding: 18,
-                    borderRadius: 24,
-                    overflow: "hidden",
-                    backgroundColor: t.bright,
-                    gap: 10,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/poha.jpg")}
-                    style={{
-                      width: 152,
-                      height: 152,
-                      position: "absolute",
-                      right: -38,
-                      top: -13,
-                      borderRadius: 100,
-                    }}
-                  />
-                  <View style={{ width: "63%", gap: 6 }}>
-                    <Txt weight="bold" size={12}>
-                      SAMPLE SCAN
-                    </Txt>
-                    <Txt weight="heavy" size={21}>
-                      Compare two poha offers
-                    </Txt>
-                    <Txt size={14} weight="bold">
-                      Try it now ↗
-                    </Txt>
-                  </View>
-                </Tap>
-              )}
-              {inputs}
-              <Txt color={t.muted} size={13}>
-                Scans stay separate from saved meals and provider accounts.
-                Closing this panel clears the result. Your original file stays
-                on your device.
-              </Txt>
-            </>
-          ) : (
-            <>
-              {tag(demo ? "SAMPLE IMAGE" : "UNVERIFIED SCAN")}
-              {(scan.offers ?? [scan.banner]).map((offer, i) => (
-                <View key={offer} style={{ gap: 4 }}>
-                  <Txt size={12} weight="bold" color={t.primary}>
-                    {(scan.offers?.length ?? 1) > 1
-                      ? "Offer " + (i + 1) + " · "
-                      : ""}
-                    {scan.methods?.[i] === "local AI"
-                      ? "Local AI + checked terms"
-                      : extract
-                        ? "Rules fallback"
-                        : "Rules"}
-                  </Txt>
-                  <Txt weight="heavy" size={19}>
-                    {offer}
-                  </Txt>
-                </View>
-              ))}
-              {(scan.offers?.length ?? 1) > 1 && (
-                <Txt color={t.muted}>
-                  Confirm all offers belong to the same outlet. One coupon per
-                  basket.
+          {tag("CHECK THE READING")}
+          {(scan.offers ?? [scan.banner]).map((offer, i) => (
+            <View key={offer} style={{ gap: 4 }}>
+              {scan.methods?.[i] === "rules" && extract && (
+                <Txt color={t.muted} size={13}>
+                  Read with fallback rules
                 </Txt>
               )}
-              {!confirmed ? (
+              <Txt weight="heavy" size={19}>
+                {offer}
+              </Txt>
+            </View>
+          ))}
+          {(scan.offers?.length ?? 1) > 1 && (
+            <Txt color={t.muted}>
+              Confirm all offers belong to the same outlet. One coupon per
+              basket.
+            </Txt>
+          )}
+          {!confirmed ? (
+            <>
+              {scan.uncertain && (
+                <Txt weight="bold">
+                  Currency symbol unclear. Check every ₹ amount.
+                </Txt>
+              )}
+              {!!scan.items.length && (
                 <>
-                  {scan.uncertain && (
+                  <Txt color={t.muted}>
+                    Choose the dish to keep in each combination.
+                  </Txt>
+                  {scan.items.map((x, i) => (
+                    <Option
+                      key={i}
+                      label={x.name + " · " + rupees(x.unitPaise)}
+                      action={() => setMain(i)}
+                      selected={main === i}
+                    />
+                  ))}
+                </>
+              )}
+              {!scan.items.length && (
+                <>
+                  <Txt>
+                    Offer found. Show the menu from the same restaurant to
+                    compare dishes.
+                  </Txt>
+                  {share("Scan menu")}
+                </>
+              )}
+              <Txt color={t.muted}>
+                Check the terms, prices and restaurant against the original.
+                Continue only if they match.
+              </Txt>
+              <Primary
+                label={
+                  scan.items.length
+                    ? "Confirm and compare"
+                    : "Confirm offer only"
+                }
+                onPress={() =>
+                  Date.now() < expires.current
+                    ? setConfirmed(true)
+                    : reset("Scan expired. Start again.")
+                }
+              />
+            </>
+          ) : (
+            result && (
+              <>
+                <Txt color={t.muted}>
+                  {scan.items.length
+                    ? "If all listed items qualify, before fees"
+                    : "Whole-rupee cart target for this offer"}
+                </Txt>
+                {result.plainPaise !== null &&
+                  result.scenarios[0] &&
+                  result.plainPaise <
+                    result.scenarios[0].ifEligibleBeforeFeesPaise && (
                     <Txt weight="bold">
-                      Currency symbol unclear. Check every ₹ amount.
+                      {scan.items[main].name} alone costs{" "}
+                      {rupees(result.plainPaise)} before fees. That’s cheaper
+                      than the best coupon basket.
                     </Txt>
                   )}
-                  {!!scan.items.length && (
-                    <>
-                      <Txt color={t.muted}>
-                        Choose the dish to keep in each combination.
+                {result.scenarios.slice(0, 4).map((x, i) => (
+                  <View
+                    key={i}
+                    style={{
+                      padding: 15,
+                      borderRadius: 16,
+                      backgroundColor: i ? t.bg : t.bright,
+                      gap: 6,
+                    }}
+                  >
+                    {!i && (
+                      <Txt weight="heavy" size={11}>
+                        LOWEST FOOD PRICE WITH AN OFFER
                       </Txt>
-                      {scan.items.map((x, i) => (
-                        <Option
-                          key={i}
-                          label={x.name + " · " + rupees(x.unitPaise)}
-                          action={() => setMain(i)}
-                          selected={main === i}
-                        />
-                      ))}
-                    </>
-                  )}
-                  {!scan.items.length && <>{inputs}</>}
-                  <Txt color={t.muted}>
-                    Check the terms, prices and restaurant against the original.
-                    Continue only if they match.
+                    )}
+                    <Txt weight="bold">
+                      {x.items
+                        .map((k) => scan.items[Number(k)].name)
+                        .join(" + ")}
+                    </Txt>
+                    {(scan.offers?.length ?? 1) > 1 && (
+                      <Txt color={t.primary} size={13}>
+                        {x.offer}
+                      </Txt>
+                    )}
+                    <View style={between}>
+                      <Txt color={t.muted}>
+                        {rupees(x.foodPaise)} −{" "}
+                        {rupees(x.hypotheticalDiscountPaise)} off
+                      </Txt>
+                      <Txt weight="heavy" size={23} color={t.primary}>
+                        {rupees(x.ifEligibleBeforeFeesPaise)}
+                      </Txt>
+                    </View>
+                    <Tap
+                      accessibilityLabel={"Save combination " + (i + 1)}
+                      onPress={() => {
+                        if (
+                          save({
+                            name: x.items
+                              .map((k) => scan.items[Number(k)].name)
+                              .join(" + "),
+                            terms: x.offer,
+                            amount: x.ifEligibleBeforeFeesPaise,
+                            at: Date.now(),
+                            link,
+                          })
+                        ) {
+                          setBookmarks((old) => [
+                            ...old,
+                            x.items.join(",") + ":" + x.offer,
+                          ]);
+                          setMessage("");
+                        } else setMessage("Couldn’t save on this device.");
+                      }}
+                      style={{ paddingVertical: 10 }}
+                    >
+                      <Txt weight="bold">
+                        {bookmarks.includes(x.items.join(",") + ":" + x.offer)
+                          ? "Saved on this device"
+                          : "Save combination"}
+                      </Txt>
+                    </Tap>
+                  </View>
+                ))}
+                {!result.scenarios.length && !!scan.items.length && (
+                  <Txt>
+                    No qualifying combination found among the scanned items.
                   </Txt>
+                )}
+                {((scan.offers?.length ?? 1) === 1 ||
+                  result.scenarios.length > 0) && (
+                  <Txt weight="bold">
+                    {rupees(result.target)} is the first whole-rupee subtotal
+                    that earns the full discount for{" "}
+                    {(scan.offers?.length ?? 1) > 1
+                      ? "the top basket’s offer"
+                      : "this offer"}
+                    .
+                  </Txt>
+                )}
+                <Txt color={t.muted}>
+                  Up to three different items. Eligibility, fees, taxes and
+                  final total still need checking in the original app. Your cart
+                  is untouched.
+                </Txt>
+                {link && (
                   <Primary
-                    label={
-                      scan.items.length
-                        ? "Confirm and compare"
-                        : "Confirm offer only"
-                    }
+                    label="Open shared restaurant"
                     onPress={() =>
-                      Date.now() < expires.current
-                        ? setConfirmed(true)
-                        : reset("Scan expired. Start again.")
+                      openRestaurant(link).catch(() =>
+                        setMessage("Couldn’t open this restaurant."),
+                      )
                     }
                   />
-                </>
-              ) : (
-                result && (
-                  <>
-                    <Txt color={t.muted}>
-                      {scan.items.length
-                        ? "If all listed items qualify, before fees"
-                        : "Whole-rupee cart target for this offer"}
-                    </Txt>
-                    {result.plainPaise !== null &&
-                      result.scenarios[0] &&
-                      result.plainPaise <
-                        result.scenarios[0].ifEligibleBeforeFeesPaise && (
-                        <Txt weight="bold">
-                          {scan.items[main].name} alone costs{" "}
-                          {rupees(result.plainPaise)} before fees. That’s
-                          cheaper than the best coupon basket.
-                        </Txt>
-                      )}
-                    {result.scenarios.slice(0, 4).map((x, i) => (
-                      <View
-                        key={i}
-                        style={{
-                          padding: 15,
-                          borderRadius: 16,
-                          backgroundColor: i ? t.bg : t.bright,
-                          gap: 6,
-                        }}
-                      >
-                        {!i && (
-                          <Txt weight="heavy" size={11}>
-                            LOWEST FOOD PRICE WITH AN OFFER
-                          </Txt>
-                        )}
-                        <Txt weight="bold">
-                          {x.items
-                            .map((k) => scan.items[Number(k)].name)
-                            .join(" + ")}
-                        </Txt>
-                        {(scan.offers?.length ?? 1) > 1 && (
-                          <Txt color={t.primary} size={13}>
-                            {x.offer}
-                          </Txt>
-                        )}
-                        <View style={between}>
-                          <Txt color={t.muted}>
-                            {rupees(x.foodPaise)} −{" "}
-                            {rupees(x.hypotheticalDiscountPaise)} off
-                          </Txt>
-                          <Txt weight="heavy" size={23} color={t.primary}>
-                            {rupees(x.ifEligibleBeforeFeesPaise)}
-                          </Txt>
-                        </View>
-                      </View>
-                    ))}
-                    {!result.scenarios.length && !!scan.items.length && (
-                      <Txt>
-                        No qualifying combination found among the scanned items.
-                      </Txt>
-                    )}
-                    {((scan.offers?.length ?? 1) === 1 ||
-                      result.scenarios.length > 0) && (
-                      <Txt weight="bold">
-                        {rupees(result.target)} is the first whole-rupee
-                        subtotal that earns the full discount for{" "}
-                        {(scan.offers?.length ?? 1) > 1
-                          ? "the top basket’s offer"
-                          : "this offer"}
-                        .
-                      </Txt>
-                    )}
-                    <Txt color={t.muted}>
-                      Up to three different items. Eligibility, fees, taxes and
-                      final total still need checking in the original app. Your
-                      cart is untouched.
-                    </Txt>
-                    {links}
-                    {button("Review scan", () => setConfirmed(false))}
-                  </>
-                )
-              )}
-              {button("Clear scan", () => reset())}
-            </>
+                )}
+                {button("Review scan", () => setConfirmed(false))}
+              </>
+            )
           )}
+          {button("Clear scan", () => reset())}
         </>
       )}
     </View>

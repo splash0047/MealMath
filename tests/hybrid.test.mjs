@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { readOffers, compare, pohaPair, sample } from "../src/scan/parse.ts";
+import { readOffers, compare } from "../src/scan/parse.ts";
+import { pohaPair, sample } from "./scan-examples.mjs";
 import { offerText, grounded } from "../src/scan/offers.ts";
 import { optimize } from "../src/pricing/optimize.ts";
 import { infer } from "../server/extract.mjs";

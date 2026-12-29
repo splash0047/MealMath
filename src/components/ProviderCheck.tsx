@@ -74,12 +74,10 @@ async function api<T>(
   return res.json();
 }
 export function ProviderCheck({
-  sample,
   initialQuery,
   foodLimit,
   veg,
 }: {
-  sample: () => void;
   initialQuery: string;
   foodLimit: number;
   veg: boolean;
@@ -253,19 +251,16 @@ export function ProviderCheck({
         <Txt weight="heavy" color={t.primary}>
           {mode === "connected"
             ? "Swiggy connected"
-            : "Swiggy · Read-only pilot"}
+            : "Find nearby restaurants"}
         </Txt>
         <Txt size={14}>
           {mode === "connected"
             ? "Uses your saved address and COD-compatible offers. Existing-cart checks run only when you request them."
-            : "Swiggy handles login. MealMath never asks for your OTP, adds food or changes coupons."}
+            : "Choose your saved delivery address after signing in."}
         </Txt>
       </View>
       {mode === "offline" && (
-        <Txt color={t.muted}>
-          Live access is off in this build. You can explore sample baskets
-          without signing in.
-        </Txt>
+        <Txt color={t.muted}>Swiggy search is unavailable right now.</Txt>
       )}
       {mode === "ready" && !busy && (
         <Primary label="Connect Swiggy" onPress={connect} />
@@ -308,13 +303,12 @@ export function ProviderCheck({
               setQuery(s);
             }}
             onSubmitEditing={search}
-            placeholder="All nearby meals or e.g. poha"
+            placeholder="Search for a dish (optional)"
             placeholderTextColor={t.muted}
           />
           <Txt color={t.muted} size={13}>
-            Up to {rupees(foodLimit)} in food ·{" "}
-            {veg ? "Vegetarian only" : "All diets"} · Up to 3 outlets. Only
-            simple items can be combined.
+            Checks up to 3 restaurants at a time. Dishes with required add-ons
+            are excluded.
           </Txt>
           {!busy && (
             <Primary
@@ -339,8 +333,7 @@ export function ProviderCheck({
       {message !== "" && <Txt accessibilityRole="alert">{message}</Txt>}
       {page && page.rows.length === 0 && (
         <Txt>
-          No suitable dishes in this batch. Try a specific dish or adjust the
-          food limit.
+          No suitable dishes found. Try another dish or delivery address.
         </Txt>
       )}
       {page && (
@@ -351,8 +344,7 @@ export function ProviderCheck({
             {new Date(page.observedAt).toLocaleTimeString()}
           </Txt>
           <Txt size={13} color={t.muted}>
-            Possible savings exclude fees and depend on eligibility. These
-            results stay outside your budget matches.
+            Savings depend on eligibility. Delivery, fees and taxes are extra.
           </Txt>
           {page.rows.map((c) => (
             <View
@@ -458,14 +450,6 @@ export function ProviderCheck({
                 ))}
             </View>
           ))}
-          <Primary
-            label="Open Swiggy home"
-            onPress={() =>
-              Linking.openURL("https://www.swiggy.com/").catch(() =>
-                setMessage("Unable to open Swiggy."),
-              )
-            }
-          />
         </>
       )}
       {mode === "connected" && !busy && (
@@ -478,19 +462,6 @@ export function ProviderCheck({
             Disconnect Swiggy
           </Txt>
         </Tap>
-      )}
-      {mode !== "connected" && mode !== "loading" && (
-        <>
-          <Option
-            label="Try the poha example"
-            selected={false}
-            subtitle="Sample prices · See why the larger discount can cost more"
-            action={sample}
-          />
-          <Txt color={t.muted} size={14}>
-            Zomato · Demo only. Partner access is pending.
-          </Txt>
-        </>
       )}
     </>
   );

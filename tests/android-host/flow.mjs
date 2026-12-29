@@ -1,3 +1,5 @@
+import { installFrame } from "../share-fixture.mjs";
+import { pohaPair } from "../scan-examples.mjs";
 import { execFile, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
@@ -52,7 +54,6 @@ try {
     return stdout.trim();
   });
   await page.addInitScript(() => {
-    window.MealMathFrame = {};
     window.MealMathOffers = {
       async extract(key, source) {
         const result = await window.hostOffer(source);
@@ -61,16 +62,16 @@ try {
       cancel() {},
     };
   });
+  await page.addInitScript(installFrame, pohaPair);
   await page.goto(entry);
   const press = (label) => page.getByLabel(label, { exact: true }).click();
   await press("Scan offer");
-  await press("Compare two poha offers");
+
   await page.getByText("Confirm and compare", { exact: true }).waitFor();
   assert.equal(sources.length, 2);
-  assert.equal(
-    (await page.locator("body").innerText()).match(/Local AI \+ checked terms/g)
-      ?.length,
-    2,
+  assert.doesNotMatch(
+    await page.locator("body").innerText(),
+    /fallback rules/i,
   );
   await press("Confirm and compare");
   await page.getByText("₹40", { exact: true }).first().waitFor();

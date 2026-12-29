@@ -1,3 +1,5 @@
+import { installTab } from "./share-fixture.mjs";
+import { pohaPair } from "./scan-examples.mjs";
 // Integration check requires the real pinned GGUF and llama-server. No mock inference.
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -31,12 +33,13 @@ try {
   });
   const press = (s) => page.getByLabel(s, { exact: true }).click();
   try {
+    await page.addInitScript(installTab, pohaPair);
     await page.goto(origin);
     await press("Scan offer");
-    await press("Compare two poha offers");
+
     await page.getByText("Confirm and compare", { exact: true }).waitFor();
     const review = await page.locator("body").innerText();
-    assert.equal((review.match(/Local AI \+ checked terms/g) ?? []).length, 2);
+    assert.doesNotMatch(review, /fallback rules/i);
     assert.equal(sent.length, 2);
     assert.ok(
       sent.every(

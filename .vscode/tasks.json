@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "MealMath phone preview",
+      "type": "npm",
+      "script": "phone",
+      "problemMatcher": []
+    },
+    {
+      "label": "MealMath phone lab (simulated sharing)",
+      "type": "npm",
+      "script": "phone:lab",
+      "problemMatcher": []
+    },
+    {
+      "label": "MealMath phone regressions",
+      "type": "npm",
+      "script": "phone:test",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "MealMath USB scan stages",
+      "type": "npm",
+      "script": "phone:usb",
+      "problemMatcher": []
+    }
+  ]
+}

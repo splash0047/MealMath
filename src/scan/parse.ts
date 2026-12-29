@@ -9,24 +9,8 @@ export type Reading = {
   offers?: string[];
   methods?: ("local AI" | "rules")[];
 };
-export const pohaPair = [
-  "80% OFF UP TO RS 160 ABOVE RS 199",
-  "70% OFF UP TO RS 140 ABOVE RS 149",
-  "Poha Rs 120",
-  "Idli Rs 80",
-  "Dosa Rs 79",
-];
-export const sample = [
-  "70% OFF UP TO RS 100 ABOVE RS 99",
-  "Kanda Poha Rs 120",
-  "Vada Pav Rs 40",
-];
 export type Failure =
-  | "private"
-  | "unclear"
-  | "multiple"
-  | "menu"
-  | "restricted";
+  "private" | "unclear" | "multiple" | "menu" | "restricted";
 function clean(text: string) {
   if (!text || text.length > 5000) return "unclear";
   if (
@@ -83,15 +67,30 @@ export function parseFrame(text: string, menuOnly = false): Reading | Failure {
     if (!banner) return "unclear";
   }
   const items: Dish[] = [];
+  // Many menus put the price immediately below a dish. Pair adjacent lines
+  // only when the price is unambiguous. Never infer a missing amount.
+  const priceLines = new Set<number>();
   for (const [i, line] of lines.entries()) {
-    if (i >= start && i < end) continue;
+    if ((i >= start && i < end) || priceLines.has(i)) continue;
+    let row = line;
+    if (
+      /^[A-Za-z][A-Za-z &.'()-]{1,42}$/.test(line) &&
+      !/^(?:menu|recommended|bestseller|rating|veg|non veg|popular|top picks|reviews|options)$/i.test(
+        line,
+      ) &&
+      /^₹[1-9]\d{0,3}(?:\.00)?$/.test(lines[i + 1] ?? "") &&
+      i + 1 !== start
+    ) {
+      row += " " + lines[i + 1];
+      priceLines.add(i + 1);
+    }
     if (
       /\b(add|more|tax|gst|total|subtotal|save|saved|fee|delivery|packaging|discount|charges?|cashback|coupon|balance|extra|tip|only|minimum|from|starting|worth|customi[sz]able|pay|price|offer|orders?|above|cart|combo starts|free|sold out|unavailable)\b/i.test(
         line,
       )
     )
       continue;
-    const m = line.match(
+    const m = row.match(
       /^([A-Za-z][A-Za-z &.'()-]{1,42}?)\s*₹([1-9]\d{0,3})(?:\.00)?$/,
     );
     if (!m) continue;

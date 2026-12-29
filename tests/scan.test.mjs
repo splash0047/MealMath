@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseFrame, compare, sample } from "../src/scan/parse.ts";
+import { parseFrame, compare } from "../src/scan/parse.ts";
+import { sample } from "./scan-examples.mjs";
 const banner = "80% OFF up to ₹160 on orders above ₹199";
 test("one percentage banner, whole-rupee cap, unknown equality", () => {
   const scan = parseFrame(banner + "\nPoha ₹120\nIdli ₹80\nDosa ₹79");
@@ -87,4 +88,15 @@ test("only items from this frame and a maximum of three distinct dishes", () => 
         new Set(x.items).size === x.items.length,
     ),
   );
+});
+
+test("matches adjacent standalone prices and excludes section labels and fees", () => {
+  const scan = parseFrame(
+    banner +
+      "\nRecommended\n₹100\nUpma\nRs 70\nDelivery fee\n₹20\nKanda Poha\n₹120",
+  );
+  assert.deepEqual(scan.items, [
+    { name: "Upma", unitPaise: 7000 },
+    { name: "Kanda Poha", unitPaise: 12000 },
+  ]);
 });

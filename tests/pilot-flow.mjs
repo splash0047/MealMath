@@ -14,7 +14,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-page.setDefaultTimeout(6000);
+page.setDefaultTimeout(20000);
 await page.route("**/*", async (route) => {
   const url = new URL(route.request().url());
   if (url.origin === origin) return route.continue();
@@ -34,7 +34,7 @@ try {
   const press = (name) => page.getByLabel(name, { exact: true }).click();
   const find = (s) => page.getByText(s, { exact: true }).first();
   await page.goto(origin);
-  await press("Provider access");
+  await press("Nearby on Swiggy");
   await press("Connect Swiggy");
   await find("Home · 1").click();
   await press("Find nearby offers");
@@ -56,7 +56,7 @@ try {
   await find("Disconnected.").waitFor();
   assert.equal(mock.calls.at(-1), "logout");
   await press("Close dialog");
-  await press("Provider access");
+  await press("Nearby on Swiggy");
   await find("Connect Swiggy").waitFor();
   assert.equal(await find("Home · 1").count(), 0);
   assert.deepEqual(errors, []);

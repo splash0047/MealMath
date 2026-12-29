@@ -1,6 +1,6 @@
 # MealMath | Technical requirements
 
-Revision 1.1 · 29 December 2026 · Target architecture with an implemented Expo demo
+Revision 1.2 · 30 December 2026 · Target architecture and test builds
 
 ## 01 Architecture and ownership
 
@@ -219,7 +219,7 @@ These public pages were reviewed on 28 December 2026. Recheck them before enabli
 
 ## 09 Local scan boundary
 
-The [scanner](Offer-scan.md) uses a local OCR worker on web or a debug-only projection service on Android. One grant covers one frame. Release media before recognition, bound the job, close on cancellation and discard stale results. The parser delegates to the existing headline and basket functions. Preserve null total and budget fields. Never join scanner state to provider records. Browser CSP permits a blob worker and WASM for this purpose. Native release builds have a disabled stub.
+The [scanner](Offer-scan.md) uses a local OCR worker on web or a debug-only projection service on Android. Each grant delivers at most one image for recognition. Release media before recognition, bound the job, close on cancellation and discard stale results. The parser delegates to the existing headline and basket functions. Preserve null total and budget fields. Never join scanner state to provider records. Browser CSP permits a blob worker and WASM for this purpose. Native release builds have a disabled stub.
 
 ## B13 · Local model experiment
 
@@ -228,3 +228,7 @@ Use [the hybrid launcher](Hybrid.md) for an opt-in loopback service. Only a cons
 ## B14 · Android preview
 
 Target ARM64 Android 14+ in the standalone pilot. Bundle the original GGUF as a stored APK entry, verify it during packaging and preserve alignment at signing. Bind the local WebView document to an offer-only interface. Run one native prediction per phrase off the UI thread. Cancel stale work, enforce the 75-second client timeout and validate every field before pricing. See the [build and host integration checks](../pilot-android/README.md). The normal Expo release remains independent.
+
+## B15 · Phone handoff
+
+The standalone Android service samples for a detailed frame, stops projection and queues one JPEG until the host resumes. The display deadline is 12 seconds. Clear queued pixels after 60 seconds and expire web requests after 90 seconds. Use 64 KiB ASCII chunks and a random request key. Discard late replies. Restrict USB diagnostics to fixed stages. Use a dedicated local storage key for up to 30 explicit bookmarks. Validate ordering URLs at receipt, reload and dispatch. Disallow arbitrary navigation. The web pilot may use opt-in public client registration only with authorized scope and a confirmed currency unit. See [Android checks](../pilot-android/README.md) and [web setup](Swiggy-pilot.md).

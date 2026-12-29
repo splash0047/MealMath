@@ -65,7 +65,7 @@ The first useful result should appear without a required text search. A diner wh
 
 | Screen | Primary action | What the user sees |
 | --- | --- | --- |
-| 01 · Connections | Choose a provider | Available, connected, reconnect or unavailable. Explain what will be read. Offer a clearly named demo separately. |
+| 01 · Connections | Choose a provider | Available, connected, reconnect or unavailable. Explain what will be read. Keep fixtures in developer tests. |
 | 02 · Delivery area | Select an address | Saved labels from that provider. Confirm ambiguous choices. Never assume a matching name means a matching location. |
 | 03 · Discover | Find meals | Offer cards with outlet, account context, price status, qualifying dishes and freshness. Partial results show scope. |
 | 04 · Filters | Refine the list | Optional dish and dietary filters, sortable final price and separate controls for food total and final spend. |
@@ -159,8 +159,10 @@ A user can scan one visible offer and matching menu without entering the text. S
 
 ## Visible offer comparison pilot
 
-For one outlet, let the diner scan up to four supported offers and select a dish to keep. Show the reading method, permit a review before pricing and show the best individual offer for each qualifying basket. Show the cheaper plain dish when relevant. Keep missing charges and eligibility visible. The [two-offer poha case](Hybrid.md) must rank the ₹200 basket at ₹40 before fees ahead of the ₹199 basket at ₹59.70. Neither result qualifies as a verified budget match.
+For one outlet, let the diner scan up to four supported offers and select a dish to keep. Flag a rules fallback when the local model is enabled, permit a review before pricing and show the best individual offer for each qualifying basket. Show the cheaper plain dish when relevant. Keep missing charges and eligibility visible. The [two-offer poha case](Hybrid.md) must rank the ₹200 basket at ₹40 before fees ahead of the ₹199 basket at ₹59.70. Neither result qualifies as a verified budget match.
 
-## Android preview acceptance
+## B15 · Phone acceptance
 
-A tester can run the paired poha example offline with no login, screenshot or capture permission. Show whether Qwen or the fallback rules supplied each offer. A rejected or cancelled model result must never turn into a verified quote. Keep the single-app sharing test optional and customer initiated. The featured meal shows a fee-inclusive estimate only for a complete sample bill.
+Open directly to the scan action and Saved. Show no preset budget, example meal, provider configuration, image picker or fictional account. Nearby appears only with a configured address-based service. An offline scan uses the original app's selected address. GPS cannot establish eligibility.
+
+After consent, end capture, show progress or a specific recovery message and allow cancellation. A confirmed combination can be saved, reopened after relaunch and removed. Treat the price as historical. A full ordering link supplied through Android sharing is optional. Never substitute a homepage or imply the provider has added a coupon. Test the paired poha fixture in developer tooling only. A rejected or cancelled model result can never become a verified quote.

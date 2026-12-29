@@ -22,9 +22,9 @@ The [Qwen model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) is a se
 
 ## Compare two offers
 
-1. Open [MealMath on localhost](http://localhost:43127). Select **Scan offer → Compare two poha offers**.
-2. Check that both banners say **Local AI + checked terms**. Keep Poha selected and check the visible prices and thresholds.
-3. Select **Confirm and compare**. Both baskets use one restaurant and one coupon per basket.
+1. For the two-offer fixture, stop the launcher after the web build and run `npm run test:hybrid` with the same model environment and Playwright Chromium installed.
+2. The test supplies a synthetic tab to OCR, verifies two model calls without fallback, confirms the reading and checks the following order.
+3. For a manual run on [localhost](http://localhost:43127), use **Scan offer** and share a single non-sensitive test tab. The app contains no example button.
 
 | Basket | Subtotal | Best coupon shown | Discount | Before fees |
 | --- | ---: | --- | ---: | ---: |

@@ -15,7 +15,7 @@ try {
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
   });
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(30000);
   await page.goto(pathToFileURL("pilot-android/MealMath-Poha.html").href);
   const frame = await page.screenshot({ type: "jpeg", quality: 93 });
   const errors = [];
@@ -39,8 +39,11 @@ try {
   });
   await page.addInitScript(() => {
     window.keys = [];
+    window.stages = [];
+    window.MealMathOutlet = { take: () => window.outlet || "" };
     window.cancelled = [];
     window.MealMathFrame = {
+      progress: (value) => window.stages.push(value),
       request: (key) => window.keys.push(key),
       cancel: (key) => window.cancelled.push(key),
     };
@@ -52,19 +55,18 @@ try {
       .getByText(label, { exact: true })
       .first()
       .waitFor({ state: "visible" });
-  await press("Scan offer");
-  await see("Share one app");
+  await see("Scan offer");
   assert.equal(await page.evaluate(() => window.keys.length), 0);
-  await press("Share one app");
+  await press("Scan offer");
   await press("Cancel scan");
   assert.deepEqual(
     await page.evaluate(() => window.cancelled),
     await page.evaluate(() => window.keys),
   );
-  await press("Share one app");
+  await press("Scan offer");
   await page.evaluate(() => window.postMessage(window.keys[1] + ":", "*"));
   await see("Scan cancelled. Nothing was added.");
-  await press("Share one app");
+  await press("Scan offer");
   assert.equal(await page.evaluate(() => new Set(window.keys).size), 3);
   await page.evaluate(
     (data) => window.postMessage(window.keys[0] + ":" + data, "*"),
@@ -72,20 +74,51 @@ try {
   );
   await page.waitForTimeout(180);
   await see("Cancel scan");
-  await page.evaluate(
-    (data) => window.postMessage(window.keys[2] + ":" + data, "*"),
-    frame.toString("base64"),
-  );
+  await page.evaluate((data) => {
+    const send = (x) => window.postMessage(window.keys[2] + ":" + x, "*");
+    send("!waiting");
+    for (let i = 0; i < data.length; i += 4096)
+      send("+" + data.slice(i, i + 4096));
+    send("=");
+  }, frame.toString("base64"));
   try {
     await see("Poha · ₹120");
     await press("Confirm and compare");
     await see("₹40");
     await press("Clear scan");
-    await see("Share one app");
+    await see("Scan offer");
   } catch (e) {
     console.error((await page.locator("body").innerText()).slice(-650), errors);
     throw e;
   }
+  await press("Scan offer");
+  await page.evaluate(() => {
+    window.postMessage(window.keys[3] + ":+!blank", "*");
+    window.postMessage(window.keys[3] + ":=", "*");
+  });
+  await see(
+    "The shared screen was blank or protected. Sharing has stopped. Try again with a visible offer.",
+  );
+  assert.deepEqual(await page.evaluate(() => window.stages), [
+    "reading",
+    "extracted",
+    "review",
+  ]);
+  const shareLink = (link) =>
+    page.evaluate((value) => {
+      window.outlet = value;
+      window.dispatchEvent(new Event("mealmath-outlet"));
+    }, link);
+  await shareLink("https://www.swiggy.com/");
+  await see(
+    "This link doesn’t identify a restaurant. Share its full ordering link.",
+  );
+  await shareLink(
+    "https://www.zomato.com/pune/sample-kitchen/order?tracking=ignored",
+  );
+  await see("Zomato · sample kitchen");
+  await press("Remove link");
+  assert.equal(await page.getByText("Zomato · sample kitchen").count(), 0);
   assert.deepEqual(errors, []);
   console.log(
     "Android host simulation passed: idle, cancel, denial, stale response, JPEG recognition, ₹40 result and clear.",

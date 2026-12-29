@@ -24,6 +24,8 @@ internal object Session {
   var active = -1
     private set
   private var pending: ((Bitmap?) -> Unit)? = null
+  var reason = "cancel"
+    private set
   var stop: (() -> Unit)? = null
 
   fun begin(deliver: (Bitmap?) -> Unit): Int {
@@ -33,14 +35,16 @@ internal object Session {
     }
     val id = ++next
     active = id
+    reason = "cancel"
     pending = deliver
-    main.postDelayed({ finish(id) }, 45000)
+    main.postDelayed({ finish(id, failure = "timeout") }, 75000)
     return id
   }
 
-  fun finish(id: Int, frame: Bitmap? = null) {
+  fun finish(id: Int, frame: Bitmap? = null, failure: String = "cancel") {
     if (id < 0 || id != active) { frame?.recycle(); return }
     active = -1
+    reason = failure
     val old = pending
     pending = null
     val release = stop
@@ -56,9 +60,19 @@ class FrameService : Service() {
   private var projection: MediaProjection? = null
   private var reader: ImageReader? = null
   private var virtualDisplay: VirtualDisplay? = null
+  private var candidate: Bitmap? = null
+  private var visible = true
+  private var sawFrame = false
+  private var lastSample = -1L
   private val callback = object : MediaProjection.Callback() {
     override fun onStop() {
-      if (projection != null) Session.finish(id)
+      if (projection != null) Session.finish(id, failure = "stopped")
+    }
+    override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
+      visible = isVisible
+      // If the diner switches back early, release the projection and use
+      // the last detailed frame that arrived while the chosen app was visible.
+      if (!visible && candidate != null) settle(id)
     }
   }
   override fun onBind(intent: Intent?): IBinder? = null
@@ -98,17 +112,37 @@ class FrameService : Service() {
       virtualDisplay = checkNotNull(session.createVirtualDisplay("MealMath one frame", w, h,
         resources.displayMetrics.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
         input.surface, null, Session.main))
-      Session.main.postDelayed({ if (projection != null) Session.finish(job) }, 5000)
-    } catch (_: Exception) { Session.finish(job) }
+      // App selection can initially yield a blank transition frame. Keep at
+      // most one usable candidate and replace it during the settling window.
+      Session.main.postDelayed({ settle(job) }, 1800)
+      Session.main.postDelayed({
+        if (projection != null) Session.finish(job, failure = if (sawFrame) "blank" else "timeout")
+      }, 12000)
+    } catch (_: Exception) { Session.finish(job, failure = "unavailable") }
     return START_NOT_STICKY
+  }
+
+  private var settled = false
+  private fun settle(job: Int) {
+    if (projection == null || job != Session.active) return
+    settled = true
+    val frame = candidate ?: return
+    candidate = null
+    Session.finish(job, frame)
   }
 
   private fun consume(source: ImageReader, job: Int) {
     try {
       val image = source.acquireLatestImage() ?: return
       val bitmap = image.use {
+        if (!visible) return
+        sawFrame = true
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (lastSample >= 0 && now - lastSample < 120 && candidate != null) return
+        lastSample = now
         val plane = it.planes.first()
         check(plane.pixelStride == 4)
+        if (!FrameQuality.hasDetail(plane.buffer, it.width, it.height, plane.rowStride)) return
         // Some devices omit the last row’s padding. Copy only visible bytes.
         val pixels = java.nio.ByteBuffer.allocateDirect(it.width * it.height * 4)
         val src = plane.buffer
@@ -123,12 +157,15 @@ class FrameService : Service() {
           frame.copyPixelsFromBuffer(pixels)
         }
       }
-      // Session releases the virtual display and projection before handing off the bitmap.
-      Session.finish(job, bitmap)
-    } catch (_: Exception) { Session.finish(job) }
+      candidate?.recycle()
+      candidate = bitmap
+      if (settled) settle(job)
+    } catch (_: Exception) { Session.finish(job, failure = "unavailable") }
   }
 
   private fun releaseCapture() {
+    candidate?.recycle()
+    candidate = null
     val session = projection
     projection = null
     runCatching { session?.unregisterCallback(callback) }

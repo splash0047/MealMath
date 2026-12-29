@@ -15,6 +15,35 @@ export const readTools = Object.freeze([
 export class Reconnect extends Error {}
 export class RateLimited extends Error {}
 
+export async function registerClient(redirect, request = fetch) {
+  if (!/^http:\/\/localhost:\d+\/api\/callback$/.test(redirect))
+    throw Error("Local callback required");
+  const r = await request(issuer + "/auth/register", {
+    method: "POST",
+    redirect: "error",
+    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(12000),
+    body: JSON.stringify({
+      client_name: "MealMath",
+      redirect_uris: [redirect],
+      grant_types: ["authorization_code"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+    }),
+  });
+  if (!r.ok) throw Error("Registration unavailable");
+  const body = await r.json();
+  if (
+    typeof body.client_id !== "string" ||
+    !/^[a-zA-Z0-9._:-]{1,256}$/.test(body.client_id) ||
+    (body.redirect_uris &&
+      (!Array.isArray(body.redirect_uris) ||
+        !body.redirect_uris.includes(redirect)))
+  )
+    throw Error("Invalid registration");
+  return body.client_id;
+}
+
 export function login(
   clientId,
   redirectUri,

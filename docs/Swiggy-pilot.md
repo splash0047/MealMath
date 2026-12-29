@@ -4,9 +4,9 @@
 
 The local web app has a Swiggy connection flow. Live mode defaults to off. Browser tests use a synthetic upstream. Neither a production integration nor parity with the provider's mobile checkout has been verified.
 
-## Run the demo
+## Verify without a provider account
 
-Use Node 24, install with `npm ci` and start `npm run pilot`. Open [the local app](http://localhost:43127), select **Check my offers**, then **Try the poha example**. To test the entire connection flow with no account and no requests to a real provider, build the web export and run `npm run test:pilot` with Playwright Chromium installed.
+Run `npm run phone:test` with Node 24 and Playwright Chromium. Only the mock provider runs in the automated login test. The normal app hides Nearby while the integration is disabled.
 
 ## Enable an authorized pilot
 
@@ -15,16 +15,17 @@ Use a registered Swiggy client with the exact callback `http://localhost:43127/a
 | Variable | Meaning |
 | --- | --- |
 | SWIGGY_ENABLED | Set to true only for an authorized test. |
-| SWIGGY_CLIENT_ID | Registered client identifier. No password, OTP, browser session or user token belongs here. |
+| SWIGGY_CLIENT_ID | Registered public client identifier. Never enter a password, OTP or token. |
+| SWIGGY_DYNAMIC_REGISTRATION | Optional alternative when explicitly authorized. If true and no ID is supplied, Connect requests a public client for this localhost callback. The server keeps its ID in memory. Registration does not grant user consent or production access. |
 | SWIGGY_PRICE_UNIT | Set to INR or PAISE after confirming menu and cart units. Mixed or ambiguous units require a new adapter. |
 
 The server reads the process environment. A file named .env is not loaded by the server. For a local configuration file, use `node --env-file=.env server/index.mjs` after `npm run build:web`. Never use an EXPO_PUBLIC variable for provider configuration or credentials.
 
-1. Open the site using **localhost**. Select **Check my offers → Connect Swiggy**. Swiggy handles authentication and redirects to the pilot. Session state stays in server memory for at most 30 minutes or the earlier token expiry. Closing the page does not disconnect the session. Use **Disconnect Swiggy** to clear the local session and request revocation.
+1. Open the site using **localhost**. Select **Nearby on Swiggy → Connect Swiggy**. Swiggy handles authentication and redirects to the pilot. Session state stays in server memory for at most 30 minutes or the earlier token expiry. Closing the page does not disconnect the session. Use **Disconnect Swiggy** to clear the local session and request revocation.
 2. Select the intended saved address. The server returns only a category, ordinal and random lookup key. If you cannot distinguish duplicate labels, do not guess.
-3. Leave the dish field empty to check nearby restaurants, or type a dish such as poha. Use the demo filter panel to set the food limit and vegetarian preference. These two settings apply to provider reads. Delivered-budget filtering stays separate because hypothetical totals lack mandatory charges.
+3. Leave the dish field empty to check nearby restaurants, or type a dish such as poha. Search checks up to three outlets. Displayed estimates exclude unverified charges.
 4. Inspect possible combinations. Tap **Check my existing cart** only if you want to compare the selected outlet with an already populated cart. A mismatch with the listing, amount, outlet, item, address, availability or expected response format hides the total. No basket is built for you.
-5. A provider-issued link is offered only if its HTTPS host, path and outlet ID validate. Otherwise open the Swiggy homepage and confirm the outlet, items, coupon and final charges in Swiggy.
+5. A provider-issued link is offered only if its HTTPS host, path and outlet ID validate. Otherwise there is no outbound button. Confirm the outlet, items, coupon and final charges in Swiggy.
 
 ## What the pilot calls
 

@@ -1,6 +1,6 @@
 import { androidPilot, nativeFrame } from "./pilot.web";
 export const appShare = androidPilot;
-import { sample, pohaPair } from "./parse";
+
 declare global {
   interface Window {
     mealMathOCR?: string;
@@ -11,7 +11,7 @@ export const available = () => typeof window.mealMathOCR === "string";
 export const live = () =>
   androidPilot() ||
   (!!navigator.mediaDevices?.getDisplayMedia && window.isSecureContext);
-export type Mode = "image" | "share" | "sample" | "pair";
+export type Mode = "share";
 function check(signal: AbortSignal) {
   if (signal.aborted) throw Error("cancel");
 }
@@ -31,47 +31,9 @@ function render(source: CanvasImageSource, w: number, h: number) {
   g.drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
-function fixture(lines = sample) {
-  const c = document.createElement("canvas");
-  c.width = 1150;
-  c.height = lines.length * 80 + 40;
-  const g = c.getContext("2d")!;
-  g.fillStyle = "white";
-  g.fillRect(0, 0, c.width, c.height);
-  g.font = "bold 46px Arial";
-  g.fillStyle = "black";
-  lines.forEach((s, i) => g.fillText(s, 30, 62 + 80 * i));
-  return c;
-}
-async function choose(signal: AbortSignal) {
-  const file = await new Promise<File>((resolve, reject) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = "image/png,image/jpeg,image/webp";
-    const cancel = () => reject(Error("cancel"));
-    input.onchange = () =>
-      input.files?.[0] ? resolve(input.files[0]) : cancel();
-    input.oncancel = cancel;
-    signal.addEventListener("abort", cancel, { once: true });
-    input.click();
-  });
-  check(signal);
-  if (
-    !/^(image\/(png|jpeg|webp))$/.test(file.type) ||
-    file.size > 8 * 1024 * 1024
-  )
-    throw Error("size");
-  const bitmap = await createImageBitmap(file);
-  try {
-    check(signal);
-    return render(bitmap, bitmap.width, bitmap.height);
-  } finally {
-    bitmap.close();
-  }
-}
-async function frame(signal: AbortSignal) {
+async function frame(signal: AbortSignal, progress: (v: string) => void) {
   if (androidPilot()) {
-    const image = await nativeFrame(signal);
+    const image = await nativeFrame(signal, progress);
     try {
       check(signal);
       return render(image, image.width, image.height);
@@ -118,13 +80,14 @@ async function frame(signal: AbortSignal) {
     video.srcObject = null;
   }
 }
-export async function capture(mode: Mode, signal: AbortSignal) {
-  const canvas =
-    mode === "sample" || mode === "pair"
-      ? fixture(mode === "pair" ? pohaPair : sample)
-      : mode === "image"
-        ? await choose(signal)
-        : await frame(signal);
+export async function capture(
+  mode: Mode,
+  signal: AbortSignal,
+  progress: (v: string) => void = () => {},
+) {
+  if (mode !== "share" || !available()) throw Error("unavailable");
+  const canvas = await frame(signal, progress);
+  progress("Sharing stopped. Reading the screen…");
   try {
     check(signal);
     const png = await new Promise<Blob>((resolve, reject) =>

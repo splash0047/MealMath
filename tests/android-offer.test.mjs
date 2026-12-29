@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { androidExtractor } from "../src/scan/androidOffer.ts";
-import { readOffers, pohaPair, compare } from "../src/scan/parse.ts";
+import { readOffers, compare } from "../src/scan/parse.ts";
+import { pohaPair } from "./scan-examples.mjs";
 
 test("Android accepts only correlated, validated results and cancels pending inference", async () => {
   const host = new EventTarget();
