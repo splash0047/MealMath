@@ -1,6 +1,6 @@
 # MealMath | Portable project memory
 
-**Revision 1.1 · Updated 29 December 2026 · Expo demo v0.1**
+**Revision 1.2 · Updated 29 December 2026 · Expo demo and local web pilot v0.2**
 
 This file is a self-contained handoff for a new ChatGPT account, another coding assistant or a teammate. Carry the latest revision forward. It contains no provider credentials, private account data or actual receipts. It does not transfer account connections, tool permissions, files outside this document or a repository checkout.
 
@@ -59,13 +59,13 @@ Initial search bound is 40 simple products and three units with permitted repeat
 
 | Field | Current state |
 | --- | --- |
-| Repository | splash0047/MealMath · main · implementation based on initialization commit f4a6abe3525f287d6e5fae1f581e768db3f2ec46. Read the current head on GitHub. |
-| Working demo | B01 and B03 complete, B06 passed with fixtures. App.tsx and src/components implement search, preset or custom budget, provider and area switching, theme selection, receipts, sort, filters and session-only saved combinations. |
-| Core | src/pricing/engine.ts searches up to three simple units including permitted repeats. src/pricing/menu.ts supplies six sample outlets per provider for two accounts and two areas. No network or server. Home links only. |
-| Tests | Node 24, npm ci, npm run typecheck and npm test. 24 checks passed. npm run demo builds dist/MealMath-Demo.html. npm run test:ui passed in Chromium with the file offline. See README for browser setup. Android and iOS Expo bundle exports passed. |
-| Limits | No physical device or assistive technology tests. No provider sign-in, live offers, exact outlet routing, automatic coupon application, persistent database or order placement. |
-| Next task | Finish B02 and B04. Introduce an asynchronous simulated provider with scoped request IDs, delays, expiry and partial results. Prove a late A reply cannot repopulate the screen after switching to B. |
-| Access work | B07 public review complete. Written scope and exact read-only quotes remain open for both providers. Provider communication needs explicit authorization. |
+| Repository | splash0047/MealMath on main. This iteration is based on 948035c925eb82dbd14cdfb980d980c14e0d5800. Check the current head. |
+| Client | Seven demo outlets, three themes, search, budget, filters, bills and saved combinations. Check my offers opens provider access. The poha demo distinguishes a ₹36 conditional food amount from the ₹60 capped alternative. |
+| Pilot | server/index.mjs handles local sessions and same-origin HTTP. server/swiggy.mjs uses PKCE and a six-read MCP allowlist. server/discovery.mjs handles partial search, unbound coupons, validated destinations and exact existing bills. See docs/Swiggy-pilot.md for setup. |
+| Evidence | src/providers/evidence.ts rejects stale and mismatched records. The Zomato adapter validates normalized fixtures only. The real web flow is off until configured. No provider writes, no automatic ordering and no customer records in git. |
+| Verification | Node 24. TypeScript, 51 Node tests, offline browser flow and mocked OAuth to MCP to UI flow passed. Web, Android and iOS JavaScript exports passed. No physical device, real pilot login or production checkout test. |
+| Next task | B08. Use the authorized registered callback and confirmed units for one read-only Swiggy pilot. Compare the same outlet, account, time, coupon, payment mode and basket with mobile checkout. Check coverage before responding to any mismatch. |
+| Blockers | Approved commercial scope and hypothetical quote support unknown. Zomato requires separate authorization. No application or message was sent. |
 
 Further reading in docs includes PRD.md, TRD.md, Architecture.md, Decisions.md, Backlog.md, Validation.md and pricing-vectors.json. The production diagrams represent goals. The first diagram covers the running demo.
 

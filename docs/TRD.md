@@ -32,7 +32,7 @@ tests/fixtures       synthetic payloads and expected totals
 docs                 requirements, diagrams, decisions, pilot
 ~~~
 
-> Implementation status | The current client starts at App.tsx, with components and pricing under src. The layout above describes a possible expansion after provider access is established. No service, vault or database runs in this demo. See [provider access](Provider-access.md).
+> Implementation status | The current client starts at App.tsx, with components and pricing under src. The layout above describes a possible expansion after provider access is established. The optional v0.2 [loopback service](Swiggy-pilot.md) runs independently of the offline demo and uses short-lived memory. No database or persistent token vault is configured. See [provider access](Provider-access.md).
 
 ## 02 Account and provider connections
 

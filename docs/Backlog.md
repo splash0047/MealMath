@@ -1,24 +1,24 @@
 # Delivery backlog
 
-Revision 1.1 · 29 December 2026 · All demo evidence uses synthetic data.
+Revision 1.2 · 29 December 2026 · All demo evidence uses synthetic data.
 
 | ID | Task and primary role | Depends on | Completion evidence | State |
 | --- | --- | --- | --- | --- |
 | B01 | Inspect the supplied repo and reconcile documentation · A1 | Owner supplies repo | Record branch, instructions, existing stack and clean integration plan. No destructive replacement. | Done, empty main initialized |
-| B02 | Define provider, result and pricing contracts · A3 | B01 | Types for unknowns, price states, units and scoped IDs. Synthetic fixtures validate. | Partial, local types only. Server scope and expiry pending |
+| B02 | Define provider, result and pricing contracts · A3 | B01 | Types for unknowns, price states, units and scoped IDs. Synthetic fixtures validate. | Pilot scope, unknowns, session handles and expiry implemented. Production contract pending |
 | B03 | Implement pure pricing and search · A5 | B02 | Pass all reference vectors and a small-menu exhaustive comparison. Include permitted repeats. | Done for simple fixture menus |
-| B04 | Build account-switching simulator · A3 | B02 | Simulate two accounts and two providers. Reproduce stale replies, revocation and partial feeds. | Accounts and areas done. Transport simulation pending |
-| B05 | Create mobile navigation and sample screens · A2 | B02 and UI decisions | Area-only discovery, filters, basket detail, check time, budget states and safe return path. | Demo done. Live time labels and device testing pending |
+| B04 | Build account-switching simulator · A3 | B02 | Simulate two accounts and two providers. Reproduce stale replies, revocation and partial feeds. | Passed simulated replies, revocation, partial rows and stale requests |
+| B05 | Create mobile navigation and sample screens · A2 | B02 and UI decisions | Area-only discovery, filters, basket detail, check time, budget states and safe return path. | Demo and web pilot done. Device testing pending |
 | B06 | Deliver first end-to-end simulated meal · A6 | B03–B05 | Switch A to B without stale totals. A ₹199 basket changes from ₹63.80 to ₹103.70. No external writes. | Passed in Chromium |
 | B07 | Confirm provider capabilities and evidence · A4 | Can begin independently | An answer per provider to the questions below. Record unapproved operations as disabled. | [Initial review](Provider-access.md) done. Provider confirmation pending |
-| B08 | Connect approved Swiggy read path · A4 | B02, B07 and access | Sign-in, account-owned area and offers. No live price if fees or item eligibility are missing. | Access pending |
-| B09 | Validate destination and evidence labels · A3 | B06 and provider data | Handle a changed total, expired result, unsupported quote and wrong outlet. Verify Android and iOS routes. | Planned |
+| B08 | Connect approved Swiggy read path · A4 | B02, B07 and access | Sign-in, account-owned area and offers. No live price if fees or item eligibility are missing. | Web reader implemented. Authorized account validation pending |
+| B09 | Validate destination and evidence labels · A3 | B06 and provider data | Handle a changed total, expired result, unsupported quote and wrong outlet. Verify Android and iOS routes. | Host and outlet checks tested. Device handoff pending |
 | B10 | Run controlled pilot and privacy review · A6 and A7 | B08–B09 | Publish aggregate denominators, accuracy, coverage, incidents and a rollback decision. | Planned |
-| B11 | Connect Zomato independently · A4 | Approved partner path | Repeat B08–B10 for Zomato under its own contract. Never reuse another client’s access. | Partner access pending |
+| B11 | Connect Zomato independently · A4 | Approved partner path | Repeat B08–B10 for Zomato under its own contract. Never reuse another client’s access. | Fixture normalizer only. Partner access pending |
 
 ## Next implementation task
 
-Finish B02 and B04 using an asynchronous simulated provider. Delay an Account A reply, switch to B and confirm the late reply cannot change the screen. Simulate expiry, disconnect and incomplete coverage. This work can proceed while the owner decides how to pursue B07.
+Validate B08 using an approved client and registered localhost callback. Check that menu item units, delivery charges and discount bases match the mobile application. Document the number of unresolved coupons and unavailable outlets without retaining personal payloads. Keep provider cart writes disabled.
 
 ## Access questions for each provider
 

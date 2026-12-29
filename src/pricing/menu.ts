@@ -15,6 +15,7 @@ export type FoodImage =
   | "thali"
   | "roll"
   | "biryani"
+  | "poha"
   | "noodles";
 export type Settings = { account: Account; source: Source; area: District };
 export type Filters = {
@@ -155,6 +156,15 @@ export function menu({ source, account, area }: Settings): Deal[] {
       code: "DUM100",
       fees: fees(8),
       rule: { ...pct(0, 0), rateBps: null, capPaise: null, flatPaise: 10000 },
+    },
+    {
+      id: "poha",
+      outlet: "Morning Spoon",
+      minutes: 16 + extra,
+      items: [dish("Kanda poha", 120), dish("Vada pav", 40, false)],
+      code: "Sample offer",
+      fees: null,
+      rule: a ? pct(70, 100, 99) : pct(50, 80, 99),
     },
     {
       id: "noodles",

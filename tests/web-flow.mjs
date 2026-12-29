@@ -54,6 +54,18 @@ try {
     if (name) await snap(name);
   }
   console.log("themes passed");
+  await l("Provider access").click();
+  await t("Try the poha example").click();
+  await see("₹36 before fees if eligible");
+  await t("Kanda poha + Vada pav").click();
+  await see("₹24 more before fees than Kanda poha.");
+  await snap("poha-bill");
+  await l("Close dialog").click();
+  await l("Search meals").fill("poha");
+  await see("Kanda poha");
+  await absent("Within budget");
+  await l("Clear search").click();
+  console.log("Poha and unverified totals passed");
   await l("Save Rajma rice + Water").click();
   await l("Saved").click();
   await see("Saved meals");

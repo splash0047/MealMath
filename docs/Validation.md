@@ -4,9 +4,7 @@ Run synthetic checks on every change. Run provider checks only with authorized a
 
 ## Current demo evidence
 
-As of 29 December 2026, the 24 Node checks cover 16 pricing vectors, account and area changes, search filters, excluded items, a separate exhaustive search, three palette checks and saved combinations. See [the test suite](../tests/discovery.test.mjs). TypeScript and the Android, iOS and web exports also passed.
-
-The [Chromium flow](../tests/web-flow.mjs) runs the standalone demo offline. It checks loaded images, theme selection, saved meal isolation, Account A and B totals, basket alternatives, provider and area changes, sort and search, budget validation and filters. Widths checked in CSS pixels were 320, 360, 390, 620, 768, 900, 950 and 1290. This includes a regression check that the first estimate fits above navigation.
+On 29 December 2026, 51 Node tests and the TypeScript check passed. The [offline browser flow](../tests/web-flow.mjs) checks eight viewport widths, both demo accounts, filters, bookmarks and the poha cap example. The [pilot browser flow](../tests/pilot-flow.mjs) drives a synthetic provider through a real loopback HTTP server and the MCP SDK, including login, nearby browsing, exact-dish search, explicit current-cart read, clearing results after a changed query and disconnect. [Negative tests](../tests/pilot.test.mjs) cover rejected logins, wrong scopes, stale data, repeated coupon messages, unsupported links, malformed bills and write-tool denial.
 
 Physical devices, screen readers, provider authentication, real quotes, handoff destinations and payment behavior remain untested. The checks below include target behavior for future work.
 

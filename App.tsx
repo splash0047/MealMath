@@ -25,6 +25,10 @@ import SlidersHorizontal from "lucide-react-native/icons/sliders-horizontal";
 import UserRound from "lucide-react-native/icons/user-round";
 import X from "lucide-react-native/icons/x";
 import Utensils from "lucide-react-native/icons/utensils";
+import {
+  ProviderCheck,
+  returnedFromLogin,
+} from "./src/components/ProviderCheck";
 import { Bowl, Mark } from "./src/components/Art";
 import {
   ThemeContext,
@@ -51,6 +55,7 @@ import {
 } from "./src/pricing/menu";
 
 const titles = {
+  pilot: "Provider access",
   theme: "Colour theme",
   budget: "Your meal budget",
   filters: "Filters",
@@ -99,7 +104,9 @@ function Discovery() {
   const [fastest, setFastest] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const [savedTab, setSavedTab] = useState(false);
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(() =>
+    returnedFromLogin() ? "pilot" : null,
+  );
   const [selection, setSelection] = useState<Result | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const { width, fontScale } = useWindowDimensions();
@@ -415,55 +422,91 @@ function Discovery() {
             </View>
             {!desktop && <View style={{ marginTop: 15 }}>{search}</View>}
             <View
-              style={[
-                row,
-                {
-                  gap: 6,
-                  marginTop: 16,
-                  padding: 4,
-                  borderColor: t.line,
-                  borderWidth: 1,
-                  backgroundColor: "white",
-                  borderRadius: 16,
-                  alignSelf: desktop ? "flex-start" : "stretch",
-                },
-              ]}
+              style={{
+                flexDirection: columns > 1 ? "row" : "column",
+                alignItems: columns > 1 ? "center" : "stretch",
+                justifyContent: "space-between",
+              }}
             >
-              {(["Swiggy", "Zomato"] as Source[]).map((source) => {
-                const active = ctx.source === source;
-                return (
-                  <Tap
-                    accessibilityState={{ selected: active }}
-                    key={source}
-                    onPress={() => update({ source })}
-                    style={[
-                      row,
-                      {
-                        borderRadius: 12,
-                        minHeight: 42,
-                        flex: desktop ? undefined : 1,
-                        minWidth: desktop ? 152 : 0,
-                        justifyContent: "center",
-                        gap: 8,
-                        backgroundColor: active ? t.hero : "white",
-                      },
-                    ]}
-                  >
-                    <View
-                      style={{
-                        height: 9,
-                        width: 9,
-                        borderRadius: 5,
-                        backgroundColor:
-                          source === "Swiggy" ? "#FF812D" : "#F24758",
-                      }}
-                    />
-                    <Txt weight="bold" color={active ? "white" : t.muted}>
-                      {source}
+              <View
+                style={[
+                  row,
+                  {
+                    gap: 6,
+                    marginTop: 16,
+                    padding: 4,
+                    borderColor: t.line,
+                    borderWidth: 1,
+                    backgroundColor: "white",
+                    borderRadius: 16,
+                    alignSelf: columns > 1 ? "flex-start" : "stretch",
+                    minWidth: columns > 1 ? 264 : 0,
+                  },
+                ]}
+              >
+                {(["Swiggy", "Zomato"] as Source[]).map((source) => {
+                  const active = ctx.source === source;
+                  return (
+                    <Tap
+                      accessibilityState={{ selected: active }}
+                      key={source}
+                      onPress={() => update({ source })}
+                      style={[
+                        row,
+                        {
+                          borderRadius: 12,
+                          minHeight: 42,
+                          flex: desktop ? undefined : 1,
+                          minWidth: desktop ? 152 : 0,
+                          justifyContent: "center",
+                          gap: 8,
+                          backgroundColor: active ? t.hero : "white",
+                        },
+                      ]}
+                    >
+                      <View
+                        style={{
+                          height: 9,
+                          width: 9,
+                          borderRadius: 5,
+                          backgroundColor:
+                            source === "Swiggy" ? "#FF812D" : "#F24758",
+                        }}
+                      />
+                      <Txt weight="bold" color={active ? "white" : t.muted}>
+                        {source}
+                      </Txt>
+                    </Tap>
+                  );
+                })}
+              </View>
+              {!savedTab && (
+                <Tap
+                  accessibilityLabel="Provider access"
+                  onPress={() => setPanel("pilot")}
+                  style={[
+                    between,
+                    {
+                      marginTop: columns > 1 ? 16 : 12,
+                      backgroundColor: t.soft,
+                      paddingHorizontal: 14,
+                      borderRadius: 14,
+                      minHeight: 46,
+                      gap: 12,
+                    },
+                  ]}
+                >
+                  <Txt weight="bold" size={14} color={t.primary}>
+                    Check my offers
+                  </Txt>
+                  <View style={[row, { gap: 5 }]}>
+                    <Txt size={13} color={t.primary}>
+                      Provider access
                     </Txt>
-                  </Tap>
-                );
-              })}
+                    <ChevronDown color={t.primary} size={16} />
+                  </View>
+                </Tap>
+              )}
             </View>
             {savedTab && (
               <Txt weight="heavy" size={24} style={{ marginTop: 22 }}>
@@ -565,7 +608,7 @@ function Discovery() {
               size={12.5}
               style={{ textAlign: "center", marginTop: 26 }}
             >
-              Demo · 6 sample outlets · Prices are estimates
+              Demo · 7 sample outlets · Prices are estimates
             </Txt>
           </View>
         </ScrollView>
@@ -582,6 +625,20 @@ function Discovery() {
         )}
         {panel && (
           <Sheet title={titles[panel]} close={close}>
+            {panel === "pilot" && (
+              <ProviderCheck
+                initialQuery={query}
+                foodLimit={filters.foodLimit}
+                veg={filters.veg}
+                sample={() => {
+                  const example = discover(ctx, budget, defaults, "poha")[0];
+                  if (example) {
+                    setSelection(example);
+                    setPanel("basket");
+                  }
+                }}
+              />
+            )}
             {panel === "theme" && (
               <>
                 <Txt color={t.muted}>
@@ -642,7 +699,7 @@ function Discovery() {
               <>
                 <Txt color={t.muted}>
                   Switch sample accounts to compare coupons and delivery fees.
-                  No provider is connected.
+                  These sample accounts are separate from provider access.
                 </Txt>
                 <Option
                   selected={ctx.account === "A"}

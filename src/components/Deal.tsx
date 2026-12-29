@@ -16,6 +16,7 @@ import {
 } from "../pricing/menu";
 
 const photos = {
+  poha: require("../../assets/poha.jpg"),
   rajma: require("../../assets/rajma.jpg"),
   paratha: require("../../assets/paratha.jpg"),
   thali: require("../../assets/thali.jpg"),
@@ -234,6 +235,8 @@ export function Receipt({
     c = deal.choices[choice],
     fees = deal.fees,
     rule = deal.rule;
+  const before = (x: Result["best"]) => x.food - (x.discountPaise ?? 0);
+  const difference = before(c) - before(deal.choices[0]);
   const home =
     source === "Swiggy" ? "https://www.swiggy.com/" : "https://www.zomato.com/";
   return (
@@ -267,7 +270,9 @@ export function Receipt({
               label={describe(x.products)}
               subtitle={
                 x.totalPaise === null
-                  ? "Fees unknown"
+                  ? x.discountPaise === null
+                    ? "Fees unknown"
+                    : rupees(before(x)) + " before fees if eligible"
                   : rupees(x.totalPaise) + " estimated"
               }
             />
@@ -291,11 +296,24 @@ export function Receipt({
         ))}
         <Amount label="Food subtotal" value={rupees(c.food)} />
         <Amount
-          label={"Discount on " + rupees(c.base)}
+          label={
+            (fees ? "Discount on " : "Possible discount on ") + rupees(c.base)
+          }
           value={
             c.discountPaise === null ? "Unknown" : "−" + rupees(c.discountPaise)
           }
         />
+        {!fees && c.discountPaise !== null && (
+          <>
+            <Amount label="Before fees if eligible" value={rupees(before(c))} />
+            {difference > 0 && (
+              <Txt weight="bold" size={14} color={t.primary}>
+                {rupees(difference)} more before fees than{" "}
+                {describe(deal.choices[0].products)}.
+              </Txt>
+            )}
+          </>
+        )}
         {fees && c.packing !== null ? (
           <>
             <Amount label="Packaging" value={rupees(c.packing)} />

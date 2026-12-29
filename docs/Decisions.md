@@ -21,6 +21,12 @@ Revision 1.1 · 29 December 2026
 | D13 | Implemented | Expo, TypeScript, local native components, RN Primitives and Lucide. Mint & lime is the default of three switchable themes. | The web and native builds share controls and tokens. Test with users before treating the default as final. |
 | D14 | Implemented | No provider SDK or live session in the demo. Exact combinations can be saved in memory. | Show the account effect without storing a real identity. [Access review](Provider-access.md) tracks open questions. |
 
+## 29 December 2026 · Pilot
+
+D15. Ship an opt-in loopback web pilot and keep provider tokens off Expo clients. Use a bounded search with optional dish input, account-scoped results and a separate, user-triggered current-cart read. Conditional food amounts must never enter the verified delivered-budget list.
+
+D16. Keep native sign-in and Zomato live access disabled until their individual connection and provider requirements are met. Only a provider-issued, validated outlet URL may bypass the homepage.
+
 ## Updating decisions
 
 Append a dated decision with ID, state, evidence and impact. If it supersedes another decision, name the earlier ID. Update PROJECT_MEMORY.md, related tests and affected requirement pages. Do not erase the rationale or copy private correspondence into the repository.

@@ -2,6 +2,10 @@
 
 Planning baseline 1.0 · 28 December 2026 · Proposed pilot · All examples are fictional
 
+## Current pilot
+
+The [v0.2 local web pilot](Swiggy-pilot.md) supports address-first discovery without manual menu or coupon entry. A price with missing fees or eligibility stays outside the delivered-budget list. The optional existing-cart check never changes the basket. The following requirements describe the full product target.
+
 ## 01 The meal comes first
 
 “What can I get delivered for ₹80 using the offers available to me right now?” A person should be able to answer that question without building several carts.

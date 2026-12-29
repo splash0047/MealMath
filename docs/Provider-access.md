@@ -2,7 +2,7 @@
 
 29 December 2026 · B07 · Public documentation only
 
-The MealMath app has no approved provider connection. Public documentation describes possible integration paths. It does not establish access for this app. Keep production features disabled until the provider confirms scope and the behavior is tested.
+The local [Swiggy pilot](Swiggy-pilot.md) is implemented and disabled by default. No approved production connection has been confirmed. Public documentation describes possible integration paths. It does not establish access for this app. Keep production features disabled until the provider confirms scope and the behavior is tested.
 
 | Capability | Swiggy | Zomato |
 | --- | --- | --- |

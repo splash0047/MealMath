@@ -1,8 +1,27 @@
 # MealMath architecture
 
-Revision 1.1 · 29 December 2026
+Revision 1.2 · 29 December 2026
 
-## Implemented in v0.1
+## Local web pilot in v0.2
+
+```mermaid
+flowchart TD
+    W["Expo web client"] --> P["Local session and PKCE"]
+    P -->|Consent| S["Swiggy login"]
+    S -->|Single-use code| P
+    P --> A["Read-only tool allowlist"]
+    A --> D["Menus and COD offers"]
+    D --> E["Local combination search"]
+    E --> H["Unverified food amounts"]
+    A -->|Explicit check| C["Existing cart"]
+    C --> M{"Exact bill match?"}
+    M -->|Yes| B["Current cart total"]
+    M -->|No| U["Check in Swiggy"]
+```
+
+See [pilot boundaries](Swiggy-pilot.md). The pilot does not modify carts. Zomato has no network connection.
+
+## Offline demo
 
 ```mermaid
 flowchart TD
