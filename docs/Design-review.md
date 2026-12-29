@@ -1,6 +1,6 @@
 # MealMath mobile design review
 
-29 December 2026 · Proposed direction for a separate UI branch
+29 December 2026 · First implementation on feature/ui-redesign
 
 I reviewed the published preview for [AI Food Assistant App by SM Rubel](https://dribbble.com/shots/28016549-AI-Food-Assistant-App-Healthy-Eating-Nutrition-Tracking). The peach and cream backgrounds, large food photography, dark navigation and white detail sheet make the sequence easy to follow. The nutrition product and MealMath answer different questions. A diner here needs to see how much to pay and what the estimate excludes.
 
@@ -23,4 +23,4 @@ For the two-offer poha test, the price should read **₹40 before fees** as one 
 
 ## Before merging design work
 
-Use original or owned visuals. Test 320, 390 and 430 px screens, large text, dark-on-light contrast, keyboard navigation, denial, stale scans, missing fees and saved meals. Measure whether a new user can identify the better basket and name what remains unknown without instructions. This review does not change the existing palettes, navigation or imagery.
+Use original or owned visuals. Test 320, 390 and 430 px screens, large text, dark-on-light contrast, keyboard navigation, denial, stale scans, missing fees and saved meals. Measure whether a new user can identify the better basket and name what remains unknown without instructions. The first build adds Peach & pistachio, a four-action dock, a featured dish and a sample scan. The original three palettes are still selectable. Use the ticket icon for provider access.

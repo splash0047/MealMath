@@ -1,6 +1,6 @@
 # MealMath | Portable project memory
 
-**Revision 1.6 · Updated 29 December 2026 · Local hybrid offer comparison**
+**Revision 1.7 · Updated 29 December 2026 · ARM64 hybrid and UI branch**
 
 This file is a self-contained handoff for a new ChatGPT account, another coding assistant or a teammate. Carry the latest revision forward. It contains no provider credentials, private account data or actual receipts. It does not transfer account connections, tool permissions, files outside this document or a repository checkout.
 
@@ -16,8 +16,8 @@ MealMath is the working name of an India-focused mobile app. A diner connects th
 
 ## Development context
 
-- The canonical copy is in [splash0047/MealMath](https://github.com/splash0047/MealMath) on main. Inspect the latest branch and diff before editing. A new chat needs its own access or an exported copy.
-- The owner suggested shadcn/ui and asked to compare colours. The Expo client uses locally owned React Native controls, RN Primitives and Lucide. The palette icon switches among Mint & lime (default), Chilli & apricot and Plum & lilac.
+- The canonical copy is in [splash0047/MealMath](https://github.com/splash0047/MealMath) on main. This revision is on feature/ui-redesign. Inspect the latest branch and diff before editing. A new chat needs its own access or an exported copy.
+- The owner suggested shadcn/ui and asked to compare colours. The Expo client uses locally owned React Native controls, RN Primitives and Lucide. The palette icon switches among Peach & pistachio (branch default), Mint & lime, Chilli & apricot and Plum & lilac.
 - Development is AI-assisted. Use small, testable increments. Read AGENTS.md and docs/Agent-Playbook.md for the seven development roles. English or conversational Hinglish is fine. Explain risks directly.
 
 ## Product behavior to preserve
@@ -59,14 +59,15 @@ Initial search bound is 40 simple products and three units with permitted repeat
 
 | Field | Current state |
 | --- | --- |
-| Repository | splash0047/MealMath on main. Hybrid work started from 8018360aca00ee83f948e6a89a27a1ad0c60d41e. Check the current head. |
-| Client | Seven demo outlets, three themes, search, budget, filters, bills and saved combinations. Check my offers opens provider access. The poha demo distinguishes a ₹36 conditional food amount from the ₹60 capped alternative. |
+| Repository | splash0047/MealMath on feature/ui-redesign based on fe976fc949212004b3d16185f2d41f55cf36d3f1. Implementation at 7e432397cceafe6cb36e94a96fdbb05f29ff67d6. No merge into main. Check the current head. |
+| Client | Seven demo outlets, four themes, search, budget, filters, bills and saved combinations. The ticket icon opens provider access. The poha demo distinguishes a ₹36 conditional food amount from the ₹60 capped alternative. |
 | Pilot | server/index.mjs handles local sessions and same-origin HTTP. server/swiggy.mjs uses PKCE and a six-read MCP allowlist. server/discovery.mjs handles partial search, unbound coupons, validated destinations and exact existing bills. See docs/Swiggy-pilot.md for setup. |
 | Evidence | src/providers/evidence.ts rejects stale and mismatched records. The Zomato adapter validates normalized fixtures only. The real web flow is off until configured. No provider writes, no automatic ordering and no customer records in git. |
 | B12 · Android pilot | [Standalone Android 14+ test APK](pilot-android/README.md) embeds the existing web UI and local OCR model. Single-frame MediaProjection, fresh grant per request, no internet, camera, broad storage or audio permission. Expo debug uses a separate ML Kit adapter with the shared Kotlin service. The regular Expo release and native iOS keep capture disabled. Never treat an image as a verified offer. |
 | B13 · Local hybrid | [Desktop setup](docs/Hybrid.md). npm run hybrid enables local Qwen2.5 0.5B through llama-server with provider access off. server/extract.mjs and src/scan/offers.ts check each phrase. src/pricing/optimize.ts ranks up to three units against up to four offers, one coupon per basket. The scanner shows the winning terms. The previous APK has no Qwen or new UI. [Design review](docs/Design-review.md) covers the reference supplied for a separate UI branch. |
-| Verification | Node 24 on Linux. npm run typecheck, npm test (66 passed, including 160 generated menus versus exhaustive search), npm run build:web -- --max-workers 2, node scripts/standalone.mjs, npm run test:ui, npm run test:pilot, npm run test:scan and node tests/android-pilot.mjs passed. npm run test:hybrid ran real OCR and local Qwen in Chromium on a synthetic screen. Poha and idli cost ₹40 before fees versus ₹59.70 for poha and dosa. Android and iOS JavaScript exports passed with npx expo export --platform android --platform ios --output-dir ../hybrid/mobile --max-workers 2. Mock provider and simulated Android only. No live eligibility, physical phone or new APK tested. |
-| Next task | Run the Android 14+ cancellation and single-app grant check with synthetic MealMath-Poha.html. Verify sharing stops and record which rows were recognized. |
+| B14 · Android and UI | Standalone 0.3 test APK with a local Kotlin and C++ bridge to Qwen2.5 0.5B Q4_K_M and the same TypeScript optimizer. Android 14+, ARM64, no internet permission. See pilot-android/README.md. The main Explore list uses demo data. The scanner reads visible offers only. The new default uses peach, cream, a lime feature card and a floating dock. The ordinary Expo release has no native Qwen bridge. |
+| Verification | Node 24. npm run typecheck, npm test (68 passed), npm run build:web -- --max-workers 2, node scripts/standalone.mjs and node tests/{web-flow,scan-flow,pilot-flow,android-pilot}.mjs (run individually) passed. Both build scripts in pilot-android/README.md passed. bash tests/android-host/run.sh read the APK's own HTML and model, used real OCR and Linux JNI with simulated Android transport, and ranked ₹40 ahead of ₹59.70. APK signature, alignment, permission allowlist, model and library verified. No physical Android device, real picker, signed-in provider or live checkout tested. |
+| Next task | On an ARM64 Android 14+ phone, open Scan offer → Compare two poha offers in airplane mode. Record reading methods, elapsed time and the ₹40 and ₹59.70 results before fees. Record any fallback separately. |
 | Blockers | Approved commercial scope and hypothetical quote support unknown. Zomato requires separate authorization. No application or message was sent. |
 
 Further reading in docs includes PRD.md, TRD.md, Architecture.md, Decisions.md, Backlog.md, Validation.md and pricing-vectors.json. The production diagrams represent goals. The first diagram covers the running demo.

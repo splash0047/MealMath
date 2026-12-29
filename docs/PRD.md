@@ -160,3 +160,7 @@ A user can scan one visible offer and matching menu without entering the text. S
 ## Visible offer comparison pilot
 
 For one outlet, let the diner scan up to four supported offers and select a dish to keep. Show the reading method, permit a review before pricing and show the best individual offer for each qualifying basket. Show the cheaper plain dish when relevant. Keep missing charges and eligibility visible. The [two-offer poha case](Hybrid.md) must rank the ₹200 basket at ₹40 before fees ahead of the ₹199 basket at ₹59.70. Neither result qualifies as a verified budget match.
+
+## Android preview acceptance
+
+A tester can run the paired poha example offline with no login, screenshot or capture permission. Show whether Qwen or the fallback rules supplied each offer. A rejected or cancelled model result must never turn into a verified quote. Keep the single-app sharing test optional and customer initiated. The featured meal shows a fee-inclusive estimate only for a complete sample bill.

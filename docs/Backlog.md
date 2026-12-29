@@ -17,6 +17,7 @@ Revision 1.2 · 29 December 2026 · All demo evidence uses synthetic data.
 | B11 | Connect Zomato independently · A4 | Approved partner path | Repeat B08–B10 for Zomato under its own contract. Never reuse another client’s access. | Fixture normalizer only. Partner access pending |
 | B12 | [Visible offer scan](Offer-scan.md) · A2, A5, A7 | B03 | Read a synthetic image offline, check consent and cleanup, compare baskets and retain unknown totals. | Browser and simulated Android bridge tested. Standalone Android pilot APK built and signed. Device and provider scope review pending |
 | B13 | [Hybrid offer comparison](Hybrid.md) · A3, A5, A6 | B12 | Check model fields against the banner, compare supported baskets to an exhaustive oracle and rank two poha offers in Chromium. | Passed with local Qwen and synthetic OCR. Phone inference and live checkout remain untested. |
+| B14 | [Android hybrid and UI preview](../pilot-android/README.md) | B13 | Build an offline ARM64 APK with the new home, optional single-frame capture and native Qwen comparison. | Feature branch. Physical-device validation pending. |
 
 ## Next implementation task
 

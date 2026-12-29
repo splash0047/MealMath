@@ -161,3 +161,27 @@ flowchart TD
     H -->|Confirm| J[Optimize baskets]
     J --> K[Show food price before fees]
 ```
+
+## Android 0.3 pilot
+
+The signed ARM64 build packages the exported UI, Tesseract, a native llama.cpp library and the pinned Qwen weights. Android runs inference from the aligned asset inside the APK. The app has no network permission. The ordinary Expo client does not expose this bridge.
+
+```mermaid
+flowchart TD
+    A[Sample or photo] --> D[Local OCR]
+    B[Android picker] --> C[Capture one frame and stop]
+    C --> D
+    D --> E[Filter offer phrases]
+    D --> M[Menu rows]
+    E --> F[Android worker]
+    F --> G[Native Qwen]
+    G --> H[Check ID and values]
+    H -->|Valid| J[Review]
+    H -->|Invalid or unavailable| I[Supported rules]
+    I -->|Recognized| J
+    I -->|Unclear| K[Rescan]
+    M --> J
+    J --> L[Rank baskets before fees]
+```
+
+A fresh request ID binds every reply to its scan. Cancellation invalidates that ID and stops inference. The worker releases each model and context after the request. Only the fixed embedded page gets a response.

@@ -2,7 +2,7 @@
 
 29 December 2026 · Desktop web experiment · Synthetic test data
 
-This pilot reads visible offer text with Qwen2.5 0.5B Instruct and checks the answer against the original text. The pricing code selects the lowest food cost for each basket. Neither step logs into a delivery service. Use a cropped test image with no account, payment or address details. The [offline scanner](Offer-scan.md) and the existing Android package run without Qwen.
+This pilot reads visible offer text with Qwen2.5 0.5B Instruct and checks the answer against the original text. The pricing code selects the lowest food cost for each basket. Neither step logs into a delivery service. Use a cropped test image with no account, payment or address details. The [Android 0.3 pilot](../pilot-android/README.md) runs a separate native build with the same weights. The portable web export and the previous Android 0.2 pilot use rules alone.
 
 ## Run on your computer
 

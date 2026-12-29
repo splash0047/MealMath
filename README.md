@@ -1,18 +1,20 @@
 # MealMath
 
+**Android redesign preview** · [Install and test the offline hybrid pilot](pilot-android/README.md). Select **Scan offer → Compare two poha offers**. The pilot bundles Qwen for ARM64 Android 14+ and labels rules fallback. Explore uses fictional restaurants. The ticket icon opens provider access.
+
 Which meal can you get delivered for ₹80? MealMath finds combinations that qualify for an offer, adds the charges and sorts them by what you would pay.
 
 **v0.2 includes a read-only Swiggy web pilot and a separate interactive demo.** Live access is off by default. The demo uses fictional accounts, restaurants and prices. No feature adds items to a provider cart, applies coupons or orders food.
 
-**[Compare two poha offers with local Qwen](docs/Hybrid.md)**. After installing the model and llama-server, run `npm run hybrid` and choose **Scan offer → Compare two poha offers → Confirm and compare**. The synthetic ₹200 poha and idli basket beats the ₹199 poha and dosa basket by ₹19.70 before fees. The [mobile design review](docs/Design-review.md) is a separate proposal.
+**[Compare two poha offers with local Qwen](docs/Hybrid.md)**. After installing the model and llama-server, run `npm run hybrid` and choose **Scan offer → Compare two poha offers → Confirm and compare**. The synthetic ₹200 poha and idli basket beats the ₹199 poha and dosa basket by ₹19.70 before fees. The [mobile design review](docs/Design-review.md) describes the branch UI.
 
 Try **Scan offer → Try a poha scan → Confirm and compare** in the exported demo. The [scanner](docs/Offer-scan.md) reads a screenshot locally. Supported desktop browsers also offer a single tab or window frame. The [standalone Android pilot](pilot-android/README.md) ships the exported UI with a native one-frame sharing service. Phone testing is pending. The normal Expo release keeps capture disabled. Screen readings are unverified.
 
-Try **Check my offers → Try the poha example**. A ₹120 poha could cost ₹36 before fees. Adding a ₹40 side reaches the coupon cap but increases the conditional food cost to ₹60. Both results stay outside the budget list because eligibility and fees are unconfirmed.
+Try **Offers (ticket icon) → Try the poha example**. A ₹120 poha could cost ₹36 before fees. Adding a ₹40 side reaches the coupon cap but increases the conditional food cost to ₹60. Both results stay outside the budget list because eligibility and fees are unconfirmed.
 
 Run `npm run pilot` after installing dependencies for the [local server and configuration guide](docs/Swiggy-pilot.md). Authorized users can choose a saved area, browse nearby outlets or look up a dish, and request an existing-cart check. The app uses a restricted list of six Swiggy reads. Zomato has an offline contract test only. Live sign-in has been exercised with a mock provider.
 
-![The same MealMath search in Mint and lime, Chilli and apricot and Plum and lilac](docs/preview.jpg)
+[Earlier UI comparison with the original three palettes](docs/preview.jpg)
 
 ## Try the ₹199 example
 
@@ -58,7 +60,7 @@ If Chromium is already available, set `CHROMIUM_PATH` to the executable and skip
 - [Pricing](src/pricing/engine.ts) uses integer paise and basis points. It considers up to three units per basket, respects quantity limits and requires a main. It distinguishes inclusive and strict thresholds and separates offer eligibility from the food subtotal.
 - [Discovery](src/pricing/menu.ts) supplies account-specific examples. The demo inputs are local. A separate [pilot reader](server/discovery.mjs) handles authorized web sessions. Results are grouped by budget and missing charges, then sorted by price or delivery time. The per-outlet search limit is 40 eligible menu entries. The fixture menus fit inside that bound.
 - [App](App.tsx) uses Expo, React Native and TypeScript. The [component layer](src/components/ui.tsx) follows the [shadcn/ui](https://ui.shadcn.com/docs) approach of owning the source. [RN Primitives](https://rnprimitives.com/) supplies the switch with Radix on web. [Lucide](https://lucide.dev/guide/packages/lucide-react-native) supplies icons. We use native views and controls throughout.
-- [Theme tokens](src/theme.ts) give all three palettes the same content and layout. Mint & lime keeps the budget bright against dark green while leaving orange and red for the provider markers. Text contrast tests cover nine pairs per palette. The dish photos are AI-generated illustrations.
+- [Theme tokens](src/theme.ts) give all four palettes the same content and layout. Peach & pistachio is the default on the redesign branch. Mint & lime keeps the budget bright against dark green while leaving orange and red for the provider markers. Text contrast tests cover nine pairs per palette. The dish photos are AI-generated illustrations.
 
 ## Project handoff
 
