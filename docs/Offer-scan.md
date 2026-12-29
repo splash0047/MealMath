@@ -39,9 +39,9 @@ Use an Android SDK, JDK and physical Android 14+ device that offers single-app s
 
 ## What the scanner accepts
 
-One complete English percentage offer with a cap and minimum, or one flat offer with a minimum. Use ₹, Rs or INR. Item lines should have one English dish name and one whole-rupee price. Complex terms, modifiers, multilingual text, crossed-out prices, multi-column layouts and overlapping offers can fail. Up to ten item rows are accepted. The scan may omit other rows. Suspect currency substitutions require review. Personal-data keywords are a last check and can miss details. Exclude login, account, address, payment and notification screens before capture.
+Up to four complete English offers from the same outlet. Each needs a minimum and either a flat amount or a percentage with a cap. Use ₹, Rs or INR. Item lines should have one English dish name and one whole-rupee price. Complex terms, modifiers, multilingual text, crossed-out prices, multi-column layouts and overlapping offers can fail. Up to ten item rows are accepted. The scan may omit other rows. Suspect currency substitutions require review. Personal-data keywords are a last check and can miss details. Exclude login, account, address, payment and notification screens before capture.
 
-No scanner endpoint, provider session, receipt store or analytics pipeline receives the frame. The web worker runs packaged WASM and traineddata in memory. Android uses bundled Latin recognition and passes a filtered subset of lines to the parser. Neither path sends OCR text to a language model. The UI does not join this evidence to saved meals or verified quotes. OCR is imperfect, and user confirmation cannot supply provider verification.
+No scanner endpoint, provider session, receipt store or analytics pipeline receives the frame. The web worker runs packaged WASM and traineddata in memory. Android uses bundled Latin recognition and passes a filtered subset of lines to the parser. Default builds use rules. Only the optional [local web pilot](Hybrid.md) forwards filtered offer phrases to a local language model. The UI does not join this evidence to saved meals or verified quotes. OCR is imperfect, and user confirmation cannot supply provider verification.
 
 ## Evidence and next decision
 

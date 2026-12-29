@@ -9,15 +9,18 @@ import {
   capture,
   type Mode,
 } from "../scan/capture";
-import { compare, parseFrame, type Reading } from "../scan/parse";
+import { localExtractor } from "../scan/local";
+import { compare, parseFrame, readOffers, type Reading } from "../scan/parse";
 import { rupees } from "../pricing/menu";
 import { Primary, Tap, Txt, useTheme, between, row, Option } from "./ui";
 
 const hints = {
   private:
     "This may contain personal or payment details. Choose a cropped offer only.",
+  restricted:
+    "This screen includes extra restrictions. Check the terms in the restaurant app before comparing.",
   multiple:
-    "Keep just one offer in the first image. Use only dish names and prices for the second.",
+    "Use up to four complete offers from one restaurant. Use only dish names and prices for the second.",
   unclear:
     "Couldn’t read one complete offer. Try a tighter crop with the percentage, cap and minimum or a flat discount.",
   menu: "Use a clear crop showing each dish and its ₹ price on one line.",
@@ -29,6 +32,8 @@ const hints = {
 };
 export function Scan() {
   const t = useTheme();
+  const extract = localExtractor();
+  const [analyzing, setAnalyzing] = useState(false);
   const [scan, setScan] = useState<Reading | null>(null),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
@@ -41,6 +46,7 @@ export function Scan() {
     current.current?.abort();
     current.current = null;
     setBusy(false);
+    setAnalyzing(false);
     setMessage(msg);
     setConfirmed(false);
     setScan(null);
@@ -71,7 +77,11 @@ export function Scan() {
     try {
       const text = await capture(mode, job.signal);
       if (job.signal.aborted) return;
-      const result = parseFrame(text, !!scan);
+      setAnalyzing(!!extract && !scan);
+      const result = scan
+        ? parseFrame(text, true)
+        : await readOffers(text, job.signal, extract);
+      if (job.signal.aborted) return;
       if (typeof result === "string") {
         setMessage(hints[result]);
         return;
@@ -81,7 +91,7 @@ export function Scan() {
         reset("Scan expired. Start again.");
         return;
       }
-      setDemo(mode === "sample");
+      setDemo(demo || mode === "sample" || mode === "pair");
       setScan(
         scan
           ? {
@@ -114,6 +124,7 @@ export function Scan() {
     } finally {
       if (current.current === job) {
         current.current = null;
+        setAnalyzing(false);
         setBusy(false);
       }
     }
@@ -185,8 +196,14 @@ export function Scan() {
       <Txt color={t.muted} size={14}>
         {scan
           ? "Use a menu crop from the same restaurant, account and location. Keep dish names and prices together."
-          : "Use only content you can share. Crop to one English offer. Include dish names and prices if visible. Keep sign-in, payments and personal details out."}
+          : "Use only content you can share. Crop to up to four English offers from one restaurant. Include dish names and prices if visible. Keep sign-in, payments and personal details out."}
       </Txt>
+      {extract && !scan && (
+        <Txt size={13} weight="bold" color={t.primary}>
+          Local AI is on. Only offer phrases go to Qwen on this computer. Images
+          and menu rows stay in the browser.
+        </Txt>
+      )}
       {browser && (
         <Primary
           label={scan ? "Choose menu image" : "Choose screenshot"}
@@ -213,6 +230,9 @@ export function Scan() {
         </>
       )}
       {!scan && browser && button("Try a poha scan", () => read("sample"))}
+      {!scan &&
+        browser &&
+        button("Compare two poha offers", () => read("pair"))}
       {!scan && links}
     </>
   );
@@ -228,7 +248,11 @@ export function Scan() {
       {busy ? (
         <>
           <ActivityIndicator color={t.primary} />
-          <Txt>Waiting for your selection or reading it on this device…</Txt>
+          <Txt>
+            {analyzing
+              ? "Reading offer terms with local Qwen…"
+              : "Waiting for your selection or reading it on this device…"}
+          </Txt>
           {button("Cancel scan", () => reset())}
         </>
       ) : (
@@ -267,9 +291,29 @@ export function Scan() {
           ) : (
             <>
               {tag(demo ? "SAMPLE IMAGE" : "UNVERIFIED SCAN")}
-              <Txt weight="heavy" size={21}>
-                {scan.banner}
-              </Txt>
+              {(scan.offers ?? [scan.banner]).map((offer, i) => (
+                <View key={offer} style={{ gap: 4 }}>
+                  <Txt size={12} weight="bold" color={t.primary}>
+                    {(scan.offers?.length ?? 1) > 1
+                      ? "Offer " + (i + 1) + " · "
+                      : ""}
+                    {scan.methods?.[i] === "local AI"
+                      ? "Local AI + checked terms"
+                      : extract
+                        ? "Rules fallback"
+                        : "Rules"}
+                  </Txt>
+                  <Txt weight="heavy" size={19}>
+                    {offer}
+                  </Txt>
+                </View>
+              ))}
+              {(scan.offers?.length ?? 1) > 1 && (
+                <Txt color={t.muted}>
+                  Confirm all offers belong to the same outlet. One coupon per
+                  basket.
+                </Txt>
+              )}
               {!confirmed ? (
                 <>
                   {scan.uncertain && (
@@ -318,6 +362,16 @@ export function Scan() {
                         ? "If all listed items qualify, before fees"
                         : "Whole-rupee cart target for this offer"}
                     </Txt>
+                    {result.plainPaise !== null &&
+                      result.scenarios[0] &&
+                      result.plainPaise <
+                        result.scenarios[0].ifEligibleBeforeFeesPaise && (
+                        <Txt weight="bold">
+                          {scan.items[main].name} alone costs{" "}
+                          {rupees(result.plainPaise)} before fees. That’s
+                          cheaper than the best coupon basket.
+                        </Txt>
+                      )}
                     {result.scenarios.slice(0, 4).map((x, i) => (
                       <View
                         key={i}
@@ -333,6 +387,11 @@ export function Scan() {
                             .map((k) => scan.items[Number(k)].name)
                             .join(" + ")}
                         </Txt>
+                        {(scan.offers?.length ?? 1) > 1 && (
+                          <Txt color={t.primary} size={13}>
+                            {x.offer}
+                          </Txt>
+                        )}
                         <View style={between}>
                           <Txt color={t.muted}>
                             {rupees(x.foodPaise)} −{" "}
@@ -349,11 +408,17 @@ export function Scan() {
                         No qualifying combination found among the scanned items.
                       </Txt>
                     )}
-                    <Txt weight="bold">
-                      {rupees(result.target)} is the first whole-rupee subtotal
-                      that meets the stated minimum and reaches the full
-                      discount.
-                    </Txt>
+                    {((scan.offers?.length ?? 1) === 1 ||
+                      result.scenarios.length > 0) && (
+                      <Txt weight="bold">
+                        {rupees(result.target)} is the first whole-rupee
+                        subtotal that earns the full discount for{" "}
+                        {(scan.offers?.length ?? 1) > 1
+                          ? "the top basket’s offer"
+                          : "this offer"}
+                        .
+                      </Txt>
+                    )}
                     <Txt color={t.muted}>
                       Up to three different items. Eligibility, fees, taxes and
                       final total still need checking in the original app. Your

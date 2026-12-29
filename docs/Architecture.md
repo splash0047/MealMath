@@ -140,3 +140,24 @@ flowchart TD
 An optional second menu capture requires another user action. [Offer scan](Offer-scan.md) has no path into provider sessions, verified bills or saved meals.
 
 The [Android test APK](../pilot-android/README.md) reuses the single-frame service. The system chooser grants one session. The service releases capture, then the standalone host sends one JPEG to the embedded app with a per-request ID. The WebView runs the same local OCR worker used by the browser. The separate Expo debug client hands the bitmap to ML Kit instead.
+
+## Optional local web scanner
+
+The [hybrid pilot](Hybrid.md) runs separately from provider sign-in. A model can propose fields. Only validated terms can reach the pricing engine.
+
+```mermaid
+flowchart TD
+    A[User-selected frame] --> B[Local OCR]
+    B --> C[Menu rows]
+    B --> D[Screen offer phrases]
+    D -->|Local pilot| E[Qwen on loopback]
+    D -->|Offline| F[Simple rules]
+    E --> G[Validate against text]
+    G -->|Mismatch or timeout| F
+    G -->|Supported| H[Review terms and dishes]
+    F -->|Supported| H
+    F -->|Unclear| I[Request clearer scan]
+    C --> H
+    H -->|Confirm| J[Optimize baskets]
+    J --> K[Show food price before fees]
+```

@@ -1,6 +1,6 @@
 # MealMath | Portable project memory
 
-**Revision 1.5 · Updated 29 December 2026 · Standalone Android scan pilot**
+**Revision 1.6 · Updated 29 December 2026 · Local hybrid offer comparison**
 
 This file is a self-contained handoff for a new ChatGPT account, another coding assistant or a teammate. Carry the latest revision forward. It contains no provider credentials, private account data or actual receipts. It does not transfer account connections, tool permissions, files outside this document or a repository checkout.
 
@@ -59,13 +59,14 @@ Initial search bound is 40 simple products and three units with permitted repeat
 
 | Field | Current state |
 | --- | --- |
-| Repository | splash0047/MealMath on main. Android pilot code is at a110dc51fb23716a10a3ccdca26b85edf1fa22b5. Check the current head. |
+| Repository | splash0047/MealMath on main. Hybrid work started from 8018360aca00ee83f948e6a89a27a1ad0c60d41e. Check the current head. |
 | Client | Seven demo outlets, three themes, search, budget, filters, bills and saved combinations. Check my offers opens provider access. The poha demo distinguishes a ₹36 conditional food amount from the ₹60 capped alternative. |
 | Pilot | server/index.mjs handles local sessions and same-origin HTTP. server/swiggy.mjs uses PKCE and a six-read MCP allowlist. server/discovery.mjs handles partial search, unbound coupons, validated destinations and exact existing bills. See docs/Swiggy-pilot.md for setup. |
 | Evidence | src/providers/evidence.ts rejects stale and mismatched records. The Zomato adapter validates normalized fixtures only. The real web flow is off until configured. No provider writes, no automatic ordering and no customer records in git. |
 | B12 · Android pilot | [Standalone Android 14+ test APK](pilot-android/README.md) embeds the existing web UI and local OCR model. Single-frame MediaProjection, fresh grant per request, no internet, camera, broad storage or audio permission. Expo debug uses a separate ML Kit adapter with the shared Kotlin service. The regular Expo release and native iOS keep capture disabled. Never treat an image as a verified offer. |
-| Verification | Node 24. npm run typecheck, npm test (59 passed), npm run build:web, node scripts/standalone.mjs, npm run test:ui, npm run test:pilot, npm run test:scan and node tests/android-pilot.mjs passed. Android and iOS JavaScript exports and Android module discovery succeeded. bash pilot-android/build.sh compiled Kotlin, signed the pilot APK and verified the manifest, alignment and embedded HTML. Simulated bridge with a real sample JPEG yielded ₹40 before fees. No physical device, system picker, live provider login or provider screen tested. The separate Expo module check was blocked at SDK setup. See docs/Offer-scan.md for exact limitations. |
-| Next task | B12. Test cancellation and a one-app grant on Android 14+ using the supplied synthetic MealMath-Poha.html sample. Verify shutdown and confirm the recognized rows. Do not create a redesign branch until the owner supplies UI references. |
+| B13 · Local hybrid | [Desktop setup](docs/Hybrid.md). npm run hybrid enables local Qwen2.5 0.5B through llama-server with provider access off. server/extract.mjs and src/scan/offers.ts check each phrase. src/pricing/optimize.ts ranks up to three units against up to four offers, one coupon per basket. The scanner shows the winning terms. The previous APK has no Qwen or new UI. [Design review](docs/Design-review.md) covers the reference supplied for a separate UI branch. |
+| Verification | Node 24 on Linux. npm run typecheck, npm test (66 passed, including 160 generated menus versus exhaustive search), npm run build:web -- --max-workers 2, node scripts/standalone.mjs, npm run test:ui, npm run test:pilot, npm run test:scan and node tests/android-pilot.mjs passed. npm run test:hybrid ran real OCR and local Qwen in Chromium on a synthetic screen. Poha and idli cost ₹40 before fees versus ₹59.70 for poha and dosa. Android and iOS JavaScript exports passed with npx expo export --platform android --platform ios --output-dir ../hybrid/mobile --max-workers 2. Mock provider and simulated Android only. No live eligibility, physical phone or new APK tested. |
+| Next task | Run the Android 14+ cancellation and single-app grant check with synthetic MealMath-Poha.html. Verify sharing stops and record which rows were recognized. |
 | Blockers | Approved commercial scope and hypothetical quote support unknown. Zomato requires separate authorization. No application or message was sent. |
 
 Further reading in docs includes PRD.md, TRD.md, Architecture.md, Decisions.md, Backlog.md, Validation.md and pricing-vectors.json. The production diagrams represent goals. The first diagram covers the running demo.

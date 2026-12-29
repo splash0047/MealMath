@@ -220,3 +220,7 @@ These public pages were reviewed on 28 December 2026. Recheck them before enabli
 ## 09 Local scan boundary
 
 The [scanner](Offer-scan.md) uses a local OCR worker on web or a debug-only projection service on Android. One grant covers one frame. Release media before recognition, bound the job, close on cancellation and discard stale results. The parser delegates to the existing headline and basket functions. Preserve null total and budget fields. Never join scanner state to provider records. Browser CSP permits a blob worker and WASM for this purpose. Native release builds have a disabled stub.
+
+## B13 · Local model experiment
+
+Use [the hybrid launcher](Hybrid.md) for an opt-in loopback service. Only a constrained offer phrase of up to 150 characters can enter inference. Validate the numeric roles and derive threshold semantics independently. Reject unsupported terms and preserve a rules fallback for simple banners. Limit the scan to ten rows and three units per basket. The optimizer must match exhaustive enumeration within the configured bounds. Reproduce the synthetic OCR and real inference path with the browser test described in the guide. Keep all provider connections off in this mode.

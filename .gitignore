@@ -16,3 +16,7 @@ ios/
 *.keystore
 *.jks
 .DS_Store
+
+# Local inference weights and runtimes
+models/
+*.gguf

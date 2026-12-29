@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from "expo";
-export type Mode = "image" | "share" | "sample";
+export type Mode = "image" | "share" | "sample" | "pair";
 const native = requireOptionalNativeModule<{
   capture: () => Promise<string>;
   cancel: () => void;

@@ -1,4 +1,5 @@
 // Local, same-origin web pilot. No credentials or checkout tools reach the client.
+import { offerText } from "../src/scan/offers.ts";
 import { z } from "zod";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -50,9 +51,10 @@ export function configuration(env = process.env) {
 }
 export function buildServer(
   config = configuration(),
-  { clock = Date.now, request = fetch, using = withReader } = {},
+  { clock = Date.now, request = fetch, using = withReader, extract } = {},
 ) {
   const sessions = new Map();
+  let extracting = false;
   function drop(s) {
     sessions.delete(s.sid);
     s.feed?.clear();
@@ -152,7 +154,16 @@ export function buildServer(
           return fail(404, "missing");
         const buf = await readFile(new URL(file, directory));
         res.writeHead(200, { "Content-Type": type });
-        res.end(buf);
+        if (extract && file === "index.html") {
+          res.end(
+            buf
+              .toString("utf8")
+              .replace(
+                "<head>",
+                '<head><meta name="mealmath-local" content="enabled">',
+              ),
+          );
+        } else res.end(buf);
         return;
       }
       if (
@@ -161,6 +172,24 @@ export function buildServer(
         req.headers["content-type"] !== "application/json"
       )
         return fail(403, "origin");
+      if (u.pathname === "/api/offers/extract") {
+        if (!extract) return fail(403, "disabled");
+        const input = z
+          .strictObject({ source: z.string().min(1).max(150) })
+          .safeParse(await jsonBody(req).catch(() => null));
+        const source = input.success ? offerText(input.data.source) : null;
+        if (!source) return fail(400, "unsupported");
+        if (extracting) return fail(429, "busy");
+        extracting = true;
+        const job = new AbortController();
+        res.once("close", () => job.abort());
+        try {
+          const banner = await extract(source, job.signal);
+          return send(200, { banner });
+        } finally {
+          extracting = false;
+        }
+      }
       if (!config.enabled) return fail(403, "disabled");
       if (!Object.hasOwn(contracts, u.pathname)) return fail(404, "missing");
       const parsed = contracts[u.pathname].safeParse(

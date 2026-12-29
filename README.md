@@ -4,6 +4,8 @@ Which meal can you get delivered for ₹80? MealMath finds combinations that qua
 
 **v0.2 includes a read-only Swiggy web pilot and a separate interactive demo.** Live access is off by default. The demo uses fictional accounts, restaurants and prices. No feature adds items to a provider cart, applies coupons or orders food.
 
+**[Compare two poha offers with local Qwen](docs/Hybrid.md)**. After installing the model and llama-server, run `npm run hybrid` and choose **Scan offer → Compare two poha offers → Confirm and compare**. The synthetic ₹200 poha and idli basket beats the ₹199 poha and dosa basket by ₹19.70 before fees. The [mobile design review](docs/Design-review.md) is a separate proposal.
+
 Try **Scan offer → Try a poha scan → Confirm and compare** in the exported demo. The [scanner](docs/Offer-scan.md) reads a screenshot locally. Supported desktop browsers also offer a single tab or window frame. The [standalone Android pilot](pilot-android/README.md) ships the exported UI with a native one-frame sharing service. Phone testing is pending. The normal Expo release keeps capture disabled. Screen readings are unverified.
 
 Try **Check my offers → Try the poha example**. A ₹120 poha could cost ₹36 before fees. Adding a ₹40 side reaches the coupon cap but increases the conditional food cost to ₹60. Both results stay outside the budget list because eligibility and fees are unconfirmed.

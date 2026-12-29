@@ -1,6 +1,6 @@
 import { androidPilot, nativeFrame } from "./pilot.web";
 export const appShare = androidPilot;
-import { sample } from "./parse";
+import { sample, pohaPair } from "./parse";
 declare global {
   interface Window {
     mealMathOCR?: string;
@@ -11,7 +11,7 @@ export const available = () => typeof window.mealMathOCR === "string";
 export const live = () =>
   androidPilot() ||
   (!!navigator.mediaDevices?.getDisplayMedia && window.isSecureContext);
-export type Mode = "image" | "share" | "sample";
+export type Mode = "image" | "share" | "sample" | "pair";
 function check(signal: AbortSignal) {
   if (signal.aborted) throw Error("cancel");
 }
@@ -31,16 +31,16 @@ function render(source: CanvasImageSource, w: number, h: number) {
   g.drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
-function fixture() {
+function fixture(lines = sample) {
   const c = document.createElement("canvas");
   c.width = 1150;
-  c.height = 280;
+  c.height = lines.length * 80 + 40;
   const g = c.getContext("2d")!;
   g.fillStyle = "white";
   g.fillRect(0, 0, c.width, c.height);
   g.font = "bold 46px Arial";
   g.fillStyle = "black";
-  sample.forEach((s, i) => g.fillText(s, 30, 62 + 80 * i));
+  lines.forEach((s, i) => g.fillText(s, 30, 62 + 80 * i));
   return c;
 }
 async function choose(signal: AbortSignal) {
@@ -120,8 +120,8 @@ async function frame(signal: AbortSignal) {
 }
 export async function capture(mode: Mode, signal: AbortSignal) {
   const canvas =
-    mode === "sample"
-      ? fixture()
+    mode === "sample" || mode === "pair"
+      ? fixture(mode === "pair" ? pohaPair : sample)
       : mode === "image"
         ? await choose(signal)
         : await frame(signal);
