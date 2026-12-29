@@ -25,6 +25,10 @@ Dosa Rs 79
 
 Expect ₹40 before fees for poha and idli. A ₹199 combination is withheld because “above” at the boundary is unresolved. A provider may calculate eligibility or rounding differently.
 
+## Standalone Android pilot
+
+The [offline APK](../pilot-android/README.md) packages this web export and its local OCR worker with the Android projection service. No Metro server is required. Its two manifest permissions are limited to foreground service and media projection. Use the included synthetic sample to test a single-app grant, cancellation and teardown on a physical device. The following instructions describe the separate Expo build.
+
 ## Native Android development
 
 Use an Android SDK, JDK and physical Android 14+ device that offers single-app sharing. Run `npm ci`, then `npx expo run:android --device`. The local module is absent in Expo Go. Only debug builds contain the foreground service, projection permissions and bundled ML Kit dependency. The release stub reports unsupported. No iOS native capture code is shipped.

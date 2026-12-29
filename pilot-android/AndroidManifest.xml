@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.mealmath.scan" android:versionName="0.2.1-test" android:versionCode="3">
+  <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+  <application android:allowBackup="false" android:label="MealMath Scan"
+      android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name=".PilotActivity" android:exported="true"
+        android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <service android:name=".FrameService" android:exported="false"
+        android:stopWithTask="true" android:foregroundServiceType="mediaProjection"/>
+  </application>
+</manifest>

@@ -15,7 +15,7 @@ Revision 1.2 · 29 December 2026 · All demo evidence uses synthetic data.
 | B09 | Validate destination and evidence labels · A3 | B06 and provider data | Handle a changed total, expired result, unsupported quote and wrong outlet. Verify Android and iOS routes. | Host and outlet checks tested. Device handoff pending |
 | B10 | Run controlled pilot and privacy review · A6 and A7 | B08–B09 | Publish aggregate denominators, accuracy, coverage, incidents and a rollback decision. | Planned |
 | B11 | Connect Zomato independently · A4 | Approved partner path | Repeat B08–B10 for Zomato under its own contract. Never reuse another client’s access. | Fixture normalizer only. Partner access pending |
-| B12 | [Visible offer scan](Offer-scan.md) · A2, A5, A7 | B03 | Read a synthetic image offline, check consent and cleanup, compare baskets and retain unknown totals. | Browser flow tested. Android debug source added. Native build, device and scope review pending |
+| B12 | [Visible offer scan](Offer-scan.md) · A2, A5, A7 | B03 | Read a synthetic image offline, check consent and cleanup, compare baskets and retain unknown totals. | Browser and simulated Android bridge tested. Standalone Android pilot APK built and signed. Device and provider scope review pending |
 
 ## Next implementation task
 

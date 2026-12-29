@@ -6,6 +6,7 @@ const native = requireOptionalNativeModule<{
   supported: boolean;
 }>("MealMathScan");
 export const browser = false;
+export const appShare = () => true;
 export const live = () => __DEV__ && native?.supported === true;
 export const available = live;
 export async function capture(mode: Mode, signal: AbortSignal) {

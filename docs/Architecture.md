@@ -138,3 +138,5 @@ flowchart TD
 ```
 
 An optional second menu capture requires another user action. [Offer scan](Offer-scan.md) has no path into provider sessions, verified bills or saved meals.
+
+The [Android test APK](../pilot-android/README.md) reuses the single-frame service. The system chooser grants one session. The service releases capture, then the standalone host sends one JPEG to the embedded app with a per-request ID. The WebView runs the same local OCR worker used by the browser. The separate Expo debug client hands the bitmap to ML Kit instead.

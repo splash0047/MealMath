@@ -1,3 +1,5 @@
+import { androidPilot, nativeFrame } from "./pilot.web";
+export const appShare = androidPilot;
 import { sample } from "./parse";
 declare global {
   interface Window {
@@ -7,7 +9,8 @@ declare global {
 export const browser = true;
 export const available = () => typeof window.mealMathOCR === "string";
 export const live = () =>
-  !!navigator.mediaDevices?.getDisplayMedia && window.isSecureContext;
+  androidPilot() ||
+  (!!navigator.mediaDevices?.getDisplayMedia && window.isSecureContext);
 export type Mode = "image" | "share" | "sample";
 function check(signal: AbortSignal) {
   if (signal.aborted) throw Error("cancel");
@@ -67,6 +70,15 @@ async function choose(signal: AbortSignal) {
   }
 }
 async function frame(signal: AbortSignal) {
+  if (androidPilot()) {
+    const image = await nativeFrame(signal);
+    try {
+      check(signal);
+      return render(image, image.width, image.height);
+    } finally {
+      image.close();
+    }
+  }
   const stream = await navigator.mediaDevices.getDisplayMedia({
     video: true,
     audio: false,

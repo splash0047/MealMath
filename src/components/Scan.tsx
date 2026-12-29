@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, View, Linking } from "react-native";
 import ScanLine from "lucide-react-native/icons/scan-line";
-import { available, browser, live, capture, type Mode } from "../scan/capture";
+import {
+  available,
+  browser,
+  appShare,
+  live,
+  capture,
+  type Mode,
+} from "../scan/capture";
 import { compare, parseFrame, type Reading } from "../scan/parse";
 import { rupees } from "../pricing/menu";
 import { Primary, Tap, Txt, useTheme, between, row, Option } from "./ui";
@@ -157,7 +164,7 @@ export function Scan() {
               provider === "Swiggy"
                 ? "https://www.swiggy.com/"
                 : "https://www.zomato.com/";
-            if (browser) {
+            if (browser && !appShare()) {
               window.open(url, "_blank", "noopener,noreferrer");
               return;
             }
@@ -188,18 +195,20 @@ export function Scan() {
       )}
       {live() && (
         <>
-          {!browser && (
+          {appShare() && (
             <Txt weight="bold">
-              Choose one app in Android. Cancel if only full screen is offered.
-              Android shows a sharing indicator. Switch back here after capture.
+              Use a test screen. Choose one app in Android. Cancel if only full
+              screen is offered. Android shows a sharing indicator. Switch back
+              here after capture.
             </Txt>
           )}
           <Txt size={13} color={t.muted}>
             MealMath reads one frame locally and stops sharing before text
             recognition. No audio or upload.
           </Txt>
-          {button(browser ? "Share one tab or window" : "Share one app", () =>
-            read("share"),
+          {button(
+            appShare() ? "Share one app" : "Share one tab or window",
+            () => read("share"),
           )}
         </>
       )}

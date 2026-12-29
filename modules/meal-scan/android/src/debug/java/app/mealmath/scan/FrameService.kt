@@ -13,10 +13,42 @@ import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.IBinder
 import android.view.WindowManager
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import android.os.Handler
+import android.os.Looper
 import kotlin.math.min
+
+// All changes on the main thread. A stale chooser result cannot grant a new job.
+internal object Session {
+  val main = Handler(Looper.getMainLooper())
+  private var next = 24100
+  var active = -1
+    private set
+  private var pending: ((Bitmap?) -> Unit)? = null
+  var stop: (() -> Unit)? = null
+
+  fun begin(deliver: (Bitmap?) -> Unit): Int {
+    if (active != -1 || next >= 32000) {
+      deliver(null)
+      return -1
+    }
+    val id = ++next
+    active = id
+    pending = deliver
+    main.postDelayed({ finish(id) }, 45000)
+    return id
+  }
+
+  fun finish(id: Int, frame: Bitmap? = null) {
+    if (id < 0 || id != active) { frame?.recycle(); return }
+    active = -1
+    val old = pending
+    pending = null
+    val release = stop
+    stop = null
+    release?.invoke()
+    old?.invoke(frame)
+  }
+}
 
 @TargetApi(34)
 class FrameService : Service() {
@@ -38,7 +70,7 @@ class FrameService : Service() {
       return START_NOT_STICKY
     }
     id = job
-    Session.stop = { releaseCapture(); stopSelf() }
+    Session.stop = { releaseCapture(); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
     try {
       val channel = "mealmath-scan"
       val nm = checkNotNull(getSystemService(NotificationManager::class.java))
@@ -77,28 +109,22 @@ class FrameService : Service() {
       val bitmap = image.use {
         val plane = it.planes.first()
         check(plane.pixelStride == 4)
-        val padded = Bitmap.createBitmap(plane.rowStride / 4, it.height, Bitmap.Config.ARGB_8888)
-        padded.copyPixelsFromBuffer(plane.buffer)
-        val frame = Bitmap.createBitmap(padded, 0, 0, it.width, it.height)
-        if (padded !== frame) padded.recycle()
-        frame
+        // Some devices omit the last row’s padding. Copy only visible bytes.
+        val pixels = java.nio.ByteBuffer.allocateDirect(it.width * it.height * 4)
+        val src = plane.buffer
+        for (row in 0 until it.height) {
+          val start = row * plane.rowStride
+          src.limit(start + it.width * 4)
+          src.position(start)
+          pixels.put(src)
+        }
+        pixels.flip()
+        Bitmap.createBitmap(it.width, it.height, Bitmap.Config.ARGB_8888).also { frame ->
+          frame.copyPixelsFromBuffer(pixels)
+        }
       }
-      releaseCapture()
-      stopForeground(STOP_FOREGROUND_REMOVE)
-      val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-      recognizer.process(InputImage.fromBitmap(bitmap, 0)).addOnCompleteListener { task ->
-        recognizer.close()
-        bitmap.recycle()
-        if (task.isSuccessful) {
-          val text = task.result.text
-          val sensitive = Regex("""(?i)@|\d(?:[ -]?\d){5}|\b(otp|payment|sign in|password|address|card|wallet|checkout|bank|cvv|upi)\b""")
-          // Never forward a whole screen transcript through the development bridge.
-          val rows = text.lineSequence().filter { line ->
-            Regex("""(?i)(₹|%|\brs\.?|\binr\b|\boff\b|\babove\b|\bflat\b)""").containsMatchIn(line)
-          }.take(16).joinToString("\n")
-          Session.finish(job, if (sensitive.containsMatchIn(text)) "payment" else rows)
-        } else Session.finish(job)
-      }
+      // Session releases the virtual display and projection before handing off the bitmap.
+      Session.finish(job, bitmap)
     } catch (_: Exception) { Session.finish(job) }
   }
 
